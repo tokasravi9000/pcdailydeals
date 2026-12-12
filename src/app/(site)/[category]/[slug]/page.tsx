@@ -27,7 +27,9 @@ export async function generateStaticParams() {
   const subcategories = all
     .filter((c) => c.parentId && idx.path(c).split("/").length === 3)
     .map((c) => ({ category: idx.byId.get(c.parentId!)!.slug, slug: c.slug }));
-  return [...subcategories, ...products];
+  const params = [...subcategories, ...products];
+  // Cache Components needs at least one entry: on an empty database the placeholder renders notFound().
+  return params.length ? params : [{ category: "__empty", slug: "__empty" }];
 }
 
 async function resolve(categorySlug: string, slug: string) {

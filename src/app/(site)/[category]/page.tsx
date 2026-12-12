@@ -16,7 +16,9 @@ export const instant = false;
 export async function generateStaticParams() {
   const all = await getAllCategories();
   const idx = categoryIndex(all);
-  return all.filter((c) => idx.path(c) === `/${c.slug}`).map((c) => ({ category: c.slug }));
+  const params = all.filter((c) => idx.path(c) === `/${c.slug}`).map((c) => ({ category: c.slug }));
+  // Cache Components needs at least one entry: on an empty database the placeholder renders notFound().
+  return params.length ? params : [{ category: "__empty" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/[category]">): Promise<Metadata> {

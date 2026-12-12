@@ -28,7 +28,9 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 export async function generateStaticParams() {
   const shops = await getShops();
-  return shops.map((s) => ({ shop: s.slug }));
+  const params = shops.map((s) => ({ shop: s.slug }));
+  // Cache Components needs at least one entry: on an empty database the placeholder renders notFound().
+  return params.length ? params : [{ shop: "__empty" }];
 }
 
 export async function generateMetadata({ params }: PageProps<"/shops/[shop]">): Promise<Metadata> {
