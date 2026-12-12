@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Google Merchant Center style feed (RSS 2.0) for the demo shop "Nehru Place Tech". Fake data. -->
+<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">
+  <channel>
+    <title>Nehru Place Tech product feed</title>
+    <link>https://nehruplacetech.example</link>
+    <description>Demo feed</description>
+    <item>
+      <g:id>NPT-GPU-5070TI-TUF</g:id>
+      <g:title><![CDATA[ASUS TUF Gaming GeForce RTX 5070 Ti OC Edition 16GB GDDR7]]></g:title>
+      <g:link>https://nehruplacetech.example/asus-tuf-rtx-5070-ti-oc</g:link>
+      <g:price>91999.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:shipping><g:country>IN</g:country><g:price>0 INR</g:price></g:shipping>
+      <g:brand>ASUS</g:brand>
+      <g:gtin>2260000000037</g:gtin>
+      <g:mpn>TUF-RTX5070TI-O16G-GAMING</g:mpn>
+      <g:product_type>Computers &gt; Components &gt; Graphics Cards</g:product_type>
+    </item>
+    <item>
+      <g:id>NPT-GPU-5070-SFF</g:id>
+      <g:title>Gigabyte GeForce RTX 5070 WINDFORCE OC SFF 12G</g:title>
+      <g:link>https://nehruplacetech.example/gigabyte-rtx-5070-windforce-oc-sff</g:link>
+      <g:price>62,490.00 INR</g:price>
+      <g:sale_price>60,499.00 INR</g:sale_price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>GIGABYTE</g:brand>
+      <g:gtin>2260000000044</g:gtin>
+      <g:product_type>Computers &gt; Components &gt; Graphics Cards</g:product_type>
+    </item>
+    <item>
+      <g:id>NPT-RAM-LPX-16</g:id>
+      <g:title>Corsair Vengeance LPX 16GB (2 x 8GB) DDR4 3200MHz C16</g:title>
+      <g:link>https://nehruplacetech.example/corsair-vengeance-lpx-16gb-3200</g:link>
+      <g:price>3799 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:shipping><g:country>IN</g:country><g:price>120.00 INR</g:price></g:shipping>
+      <g:brand>Corsair</g:brand>
+      <g:gtin>2260000000266</g:gtin>
+      <g:product_type>Computers &gt; Components &gt; Memory</g:product_type>
+    </item>
+    <item>
+      <g:id>NPT-RAM-CRUCIAL-PRO-32</g:id>
+      <g:title>Crucial Pro 32GB Kit (2x16GB) DDR5-5600 Desktop Memory</g:title>
+      <g:link>https://nehruplacetech.example/crucial-pro-ddr5-32gb-5600</g:link>
+      <g:price>9,299.00 INR</g:price>
+      <g:availability>in stock</g:availability>
+      <g:brand>Crucial</g:brand>
+      <g:gtin>2260000000235</g:gtin>
+      <g:product_type>Computers &gt; Components &gt; Memory</g:product_type>
+    </item>
+    <item>
+      <g:id>NPT-LAP-LOQ15</g:id>
+      <g:title>Lenovo LOQ 15 (Intel Core i5-13450HX, RTX 5050, 16GB, 512GB SSD)</g:title>
+      <g:link>https://nehruplacetech.example/lenovo-loq-15-i5-13450hx-rtx-5050</g:link>
+      <g:price>72,990.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>Lenovo</g:brand>
+      <g:gtin>2260000000365</g:gtin>
+      <g:product_type>Computers &gt; Laptops &gt; Gaming Laptops</g:product_type>
+    </item>
+    <item>
+      <g:id>NPT-LAP-KATANA15</g:id>
+      <g:title>MSI Katana 15 HX B14WFK (i7-14650HX, RTX 5060, 16GB, 1TB)</g:title>
+      <g:link>https://nehruplacetech.example/msi-katana-15-hx</g:link>
+      <g:price>1,16,990.00 INR</g:price>
+      <g:availability>out_of_stock</g:availability>
+      <g:brand>MSI</g:brand>
+      <g:gtin>2260000000389</g:gtin>
+      <g:product_type>Computers &gt; Laptops &gt; Gaming Laptops</g:product_type>
+    </item>
+    <item>
+      <g:id>NPT-NET-AX55</g:id>
+      <g:title>TP-Link Archer AX55 AX3000 Dual Band Wi-Fi 6 Router</g:title>
+      <g:link>https://nehruplacetech.example/tp-link-archer-ax55</g:link>
+      <g:price>6,199.00 INR</g:price>
+      <g:availability>in_stock</g:availability>
+      <g:brand>TP-Link</g:brand>
+      <g:mpn>Archer AX55</g:mpn>
+      <g:product_type>Networking &gt; Routers</g:product_type>
+    </item>
+  </channel>
+</rss>

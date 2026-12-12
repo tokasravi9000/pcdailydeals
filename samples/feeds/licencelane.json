@@ -1,0 +1,13 @@
+{
+  "shop": "LicenceLane (demo)",
+  "generatedAt": "2026-12-08T06:00:00+05:30",
+  "items": [
+    { "id": "LL-WIN11-HOME", "title": "Microsoft Windows 11 Home – Digital Licence (1 PC)", "url": "https://licencelane.example/windows-11-home", "price": 2149, "stock": "in stock", "brand": "Microsoft", "category": "Operating Systems", "region": "India", "delivery_days": "0" },
+    { "id": "LL-WIN11-PRO", "title": "Microsoft Windows 11 Pro – Digital Licence (1 PC)", "url": "https://licencelane.example/windows-11-pro", "price": 3099, "stock": "in stock", "brand": "Microsoft", "category": "Operating Systems", "region": "India", "delivery_days": "0" },
+    { "id": "LL-OFFICE-HOME-2024", "title": "Microsoft Office Home 2024 – 1 PC or Mac, lifetime", "url": "https://licencelane.example/office-home-2024", "price": 1749, "stock": "in stock", "brand": "Microsoft", "category": "Office Software", "region": "India" },
+    { "id": "LL-M365-PERSONAL", "title": "Microsoft 365 Personal – 12 months, 1 person", "url": "https://licencelane.example/m365-personal", "price": 3299, "stock": "in stock", "brand": "Microsoft", "category": "Office Software", "region": "India" },
+    { "id": "LL-M365-FAMILY", "title": "Microsoft 365 Family – 12 months, up to 6 people", "url": "https://licencelane.example/m365-family", "price": 4499, "stock": "out of stock", "brand": "Microsoft", "category": "Office Software", "region": "India" },
+    { "id": "LL-NORTON-360-DLX", "title": "Norton 360 Deluxe – 5 devices, 1 year", "url": "https://licencelane.example/norton-360-deluxe-5", "price": 1999, "stock": "in stock", "brand": "Norton", "category": "Security Software", "region": "India" },
+    { "id": "LL-QH-TS-1U", "title": "Quick Heal Total Security – 1 user, 1 year", "url": "https://licencelane.example/quick-heal-total-security-1", "price": 949, "stock": "in stock", "brand": "Quick Heal", "category": "Security Software", "region": "India" }
+  ]
+}

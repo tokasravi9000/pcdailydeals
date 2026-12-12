@@ -1,0 +1,801 @@
+// PCdailydeals — price comparison for PC hardware, laptops and digital products (India).
+//
+// Conventions
+// - Money is INR stored as integers in paise (₹1 = 100). Never floats.
+//   Prices are GST-inclusive, as shown by Indian shops.
+// - `total` on an offer = price + shipping; used for sorting and price history.
+// - Categories, sub-categories and their spec fields are data, managed in /admin —
+//   adding a category never needs a code change or deploy.
+// - Database connection URL lives in prisma.config.ts (Prisma 7).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────────────────────── Enums ─────────────────────────────
+
+enum Role {
+  USER
+  /// Catalogue staff: products, categories, brands, matching and offers. No users, shops, feeds or reports.
+  EDITOR
+  ADMIN
+}
+
+enum SpecType {
+  NUMBER
+  TEXT
+  ENUM // pick one of SpecField.options
+  MULTI // pick several of SpecField.options (e.g. ports)
+  BOOLEAN
+}
+
+enum ProductStatus {
+  DRAFT // being prepared in the admin, not on the site
+  PUBLISHED // on the site
+  ARCHIVED // taken off the site; offers, history and URL kept
+  MERGED // merged into another product; see mergedIntoId (its URL redirects there)
+}
+
+enum ProductType {
+  PHYSICAL
+  DIGITAL // keys, licences, subscriptions, gift cards
+}
+
+enum OfferCondition {
+  NEW
+  REFURBISHED
+  USED
+}
+
+enum RelationType {
+  RELATED // "you may also like", picked by hand
+  COMPATIBLE // e.g. CPU ↔ motherboard; stored both ways
+}
+
+enum IdentifierType {
+  EAN // EAN-13 / GTIN / UPC, normalised to 14 digits
+  MPN // stored as "<brandSlug>:<normalised mpn>" because MPNs are only unique per brand
+  ASIN // Amazon.in
+  FSN // Flipkart serial number
+}
+
+enum ShopKind {
+  RETAILER
+  MARKETPLACE
+}
+
+/// Trust label for digital products (keys, licences, gift cards, subscriptions).
+enum DigitalSellerType {
+  OFFICIAL // the publisher / vendor itself (e.g. Microsoft Store)
+  AUTHORIZED // authorised reseller
+  MARKETPLACE // third-party sellers, key resellers — shown with a risk notice
+}
+
+enum StockStatus {
+  IN_STOCK
+  LOW_STOCK
+  OUT_OF_STOCK
+  PREORDER
+  UNKNOWN
+}
+
+enum SourceType {
+  FEED_CSV
+  FEED_XML
+  FEED_JSON
+  AMAZON_API
+  SHOP_API
+  CRAWLER
+  MANUAL // offers entered by hand on the product page in the admin
+}
+
+enum RunStatus {
+  QUEUED
+  RUNNING
+  SUCCESS
+  PARTIAL // finished with row errors
+  FAILED
+}
+
+enum MatchStatus {
+  UNMATCHED // not processed yet
+  AUTO_MATCHED // EAN/MPN or high-confidence title match
+  PENDING_REVIEW // low confidence, waiting in the admin queue
+  APPROVED // admin confirmed
+  REJECTED // admin said "not this product" (offer stays hidden until re-matched)
+  NEW_PRODUCT // admin/engine created a new canonical product from it
+}
+
+enum MatchMethod {
+  EAN
+  MPN
+  TITLE
+  MANUAL
+}
+
+enum DealPeriod {
+  DAY
+  WEEK
+}
+
+enum AlertStatus {
+  PENDING_CONFIRMATION // e-mail not confirmed yet (guest alerts)
+  ACTIVE
+  TRIGGERED
+  CANCELLED
+}
+
+enum BuildSlot {
+  CPU
+  COOLER
+  MOTHERBOARD
+  RAM
+  GPU
+  STORAGE
+  PSU
+  CASE
+}
+
+// ───────────────────────────── Users & auth ─────────────────────────────
+// Sign-in: e-mail + password (Credentials) and Google. Sessions are JWT cookies,
+// so there is no Session table. Google sign-ins are stored in Account.
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique // stored lower-case
+  emailVerified DateTime?
+  /// argon2id hash; null for users who only use Google.
+  passwordHash  String?
+  image         String?
+  role          Role      @default(USER)
+  /// Bumped on password change / "log out everywhere"; JWTs with an older value are rejected.
+  tokenVersion  Int       @default(0)
+  lastLoginAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  accounts      Account[]
+  resetTokens   PasswordResetToken[]
+  savedProducts SavedProduct[]
+  alerts        PriceAlert[]
+  builds        Build[]
+  clicks        Click[]
+  auditLogs     AuditLog[]
+}
+
+/// OAuth links (Google). One user can have a password and Google at the same time.
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+/// E-mail verification links (identifier = e-mail). Only the SHA-256 of the token is stored.
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+/// "Forgot password" links. Only the SHA-256 of the token is stored; single use, 1 hour.
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expires   DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ───────────────────────────── Catalogue (managed in /admin) ─────────────────────────────
+
+/// Unlimited depth tree: "Components" → "Graphics cards", "Laptops" → "Gaming laptops".
+model Category {
+  id              String  @id @default(cuid())
+  slug            String  @unique // url segment, e.g. "gpu", "laptops", "gaming-laptops"
+  parentId        String?
+  name            String // "Graphics Cards"
+  /// Short name for menus and breadcrumbs ("GPUs").
+  shortName       String?
+  /// Intro text on the category page (optional, written in the admin).
+  intro           String?
+  icon            String? // lucide icon name chosen in the admin
+  imageUrl        String?
+  metaTitle       String?
+  metaDescription String?
+  isDigital       Boolean @default(false) // software, keys, gift cards, subscriptions
+  showInMenu      Boolean @default(true)
+  sortOrder       Int     @default(0)
+  active          Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent     Category?   @relation("CategoryTree", fields: [parentId], references: [id])
+  children   Category[]  @relation("CategoryTree")
+  specFields  SpecField[]
+  products    Product[]
+  slugHistory CategorySlugHistory[]
+
+  @@index([parentId, sortOrder])
+}
+
+/// Old category slugs, so renamed categories keep their links: /old-slug → 308 → /new-slug.
+model CategorySlugHistory {
+  slug       String   @id
+  categoryId String
+  createdAt  DateTime @default(now())
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@index([categoryId])
+}
+
+/// Spec template: which attributes a category has and how they are filtered.
+/// Sub-categories inherit their parent's fields. Product.specs is validated against these.
+model SpecField {
+  id         String   @id @default(cuid())
+  categoryId String
+  key        String // machine key used in Product.specs, e.g. "vram_gb"
+  label      String // "VRAM"
+  group      String? // section on the product page, e.g. "Memory", "Display"
+  type       SpecType
+  unit       String? // "GB", "MHz", "W", "mm"
+  options    String[] // allowed values for ENUM / MULTI
+  filterable Boolean  @default(true) // becomes a search facet on the category page
+  /// Used by the matching engine to tell variants apart (e.g. VRAM 8 vs 16 GB).
+  matchKey   Boolean  @default(false)
+  showInCard Boolean  @default(false) // shown on product cards
+  required   Boolean  @default(false)
+  sortOrder  Int      @default(0)
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, key])
+}
+
+model Brand {
+  id      String   @id @default(cuid())
+  slug    String   @unique
+  name    String
+  logoUrl String?
+  /// Alternative spellings seen in feeds ("ASUSTeK", "Asus Computer") for normalisation.
+  aliases String[]
+
+  products Product[]
+}
+
+/// Canonical product: one page, many offers.
+model Product {
+  id           String        @id @default(cuid())
+  slug         String // unique within its category: /gpu/nvidia-rtx-5070
+  categoryId   String
+  brandId      String?
+  name         String // "NVIDIA GeForce RTX 5070 12GB"
+  type         ProductType   @default(PHYSICAL)
+  model        String? // model number, "RTX 5070" / "TUF-RTX5070-O12G"
+  /// Manufacturer part number as printed by the brand (a normalised copy lives in ProductIdentifier for matching).
+  mpn          String?
+  /// Normalised title tokens used by the title matcher.
+  matchTitle   String
+  /// Structured specs keyed by SpecField.key, e.g. { "chipset": "RTX 5070", "vram_gb": 12 }
+  specs        Json          @default("{}")
+  imageUrl     String?
+  /// Where the image came from (feed / manufacturer press kit / own photo) — we never copy shop images.
+  imageSource  String?
+  status       ProductStatus @default(PUBLISHED)
+  mergedIntoId String?
+  releasedAt   DateTime?
+  /// Products that are the same model in another configuration (16 GB / 32 GB …).
+  variantGroupId String?
+
+  /// Up to ~160 characters: cards, search results, meta description fallback.
+  shortDescription String?
+  /// Rich text from the admin editor, stored as sanitised HTML (headings, bold, lists, links).
+  description      String?
+
+  // SEO overrides (empty = generated)
+  metaTitle       String?
+  metaDescription String?
+  canonicalUrl    String?
+  ogImageUrl      String?
+  /// Keep this page out of search engines (robots noindex, left out of the sitemap).
+  noindex         Boolean @default(false)
+
+  // Denormalised for fast listings; recalculated by the aggregate job. Paise.
+  lowestTotal     Int?
+  lowestEver      Int?
+  offerCount      Int       @default(0)
+  inStockCount    Int       @default(0)
+  pricesUpdatedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  category    Category            @relation(fields: [categoryId], references: [id])
+  brand       Brand?              @relation(fields: [brandId], references: [id])
+  mergedInto  Product?            @relation("ProductMerge", fields: [mergedIntoId], references: [id])
+  mergedFrom  Product[]           @relation("ProductMerge")
+  identifiers ProductIdentifier[]
+  offers      Offer[]
+  shopLinks   ProductShopLink[]
+  candidates  MatchCandidate[]
+  dailyPrices ProductPriceDaily[]
+  alerts      PriceAlert[]
+  deals       Deal[]
+  savedBy     SavedProduct[]
+  buildItems  BuildItem[]
+  clicks      Click[]
+  images      ProductImage[]
+  redirects   ProductRedirect[]
+  relations   ProductRelation[] @relation("RelationFrom")
+  relatedFrom ProductRelation[] @relation("RelationTo")
+  variantGroup VariantGroup?    @relation(fields: [variantGroupId], references: [id], onDelete: SetNull)
+
+  @@unique([categoryId, slug])
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([mpn])
+  @@index([variantGroupId])
+  @@index([status, categoryId, lowestTotal])
+}
+
+/// Uploaded product photo, stored as WebP in three sizes: <key>-thumb.webp, -medium.webp, -large.webp.
+/// productId is null between upload and the first save of a new product.
+model ProductImage {
+  id        String   @id @default(cuid())
+  productId String?
+  /// Storage key without the size suffix, e.g. "products/2026/12/ck9x…"
+  key       String   @unique
+  alt       String   @default("")
+  width     Int // of the large version
+  height    Int
+  sortOrder Int      @default(0) // 0 = main image
+  createdAt DateTime @default(now())
+
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([productId, sortOrder])
+}
+
+/// Old product URLs (after a slug or category change) → 308 to the current URL.
+model ProductRedirect {
+  path      String   @id // "/gpu/old-slug"
+  productId String
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model ProductRelation {
+  productId String
+  relatedId String
+  type      RelationType
+  sortOrder Int          @default(0)
+
+  product Product @relation("RelationFrom", fields: [productId], references: [id], onDelete: Cascade)
+  related Product @relation("RelationTo", fields: [relatedId], references: [id], onDelete: Cascade)
+
+  @@id([productId, relatedId, type])
+  @@index([relatedId])
+}
+
+/// "Same laptop, 16 GB / 32 GB": products in one group link to each other on their pages.
+model VariantGroup {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  products Product[]
+}
+
+model ProductIdentifier {
+  id        String         @id @default(cuid())
+  productId String
+  type      IdentifierType
+  value     String
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([type, value])
+  @@index([productId])
+}
+
+// ───────────────────────────── Shops & sources ─────────────────────────────
+
+model Shop {
+  id                  String             @id @default(cuid())
+  slug                String             @unique
+  name                String
+  logoUrl             String?
+  websiteUrl          String
+  kind                ShopKind           @default(RETAILER)
+  digitalSellerType   DigitalSellerType? // only for shops selling digital products
+  rating              Float? // 0–5
+  ratingCount         Int                @default(0)
+  ratingSource        String? // where the score comes from, shown next to it
+  description         String?
+  city                String? // e.g. "Bengaluru" for local PC shops
+  gstin               String? // shown on the shop page when known
+  defaultShipping     Int? // paise; used when a feed has no shipping cost
+  freeShippingFrom    Int? // paise
+  defaultDeliveryDays Int?
+
+  // Affiliate settings
+  affiliateNetwork  String? // "amazon", "flipkart", "cuelinks", "earnkaro", "vcommission", "admitad", "impact"
+  /// Deep-link template, {url} is replaced by the URL-encoded product URL.
+  /// e.g. "https://linksredirect.com/?cid=123&source=linkkit&url={url}"
+  affiliateTemplate String?
+  commissionRate    Decimal? @db.Decimal(5, 4) // 0.0350 = 3.5 %, for revenue estimates
+  conversionRate    Decimal? @db.Decimal(5, 4) // assumed click→sale rate for estimates
+  active            Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sources Source[]
+  offers  Offer[]
+  pageLinks ProductShopLink[]
+  clicks  Click[]
+}
+
+/// A data source: an affiliate feed, an API, or a crawler config.
+model Source {
+  id              String     @id @default(cuid())
+  name            String
+  type            SourceType
+  /// Adapter implementation key, e.g. "generic-csv", "cuelinks", "amazon-in", "crawler-cheerio".
+  adapter         String
+  /// Feeds that contain one merchant set shopId; multi-merchant feeds map a column to the shop.
+  shopId          String?
+  /// Adapter settings: url, credentials reference, delimiter, XML item path, crawler start URLs ...
+  /// Secrets are referenced by env var name, never stored here.
+  config          Json       @default("{}")
+  /// Field mapping from the admin UI: { "title": "product_name", "price": "sale_price", ... }
+  fieldMapping    Json       @default("{}")
+  /// Feed category → our category slug: { "Graphics Card": "gpu", ... }
+  categoryMapping Json       @default("{}")
+  schedule        String? // cron expression, e.g. "0 */6 * * *"
+  enabled         Boolean    @default(true)
+  lastRunAt       DateTime?
+  lastStatus      RunStatus?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  shop   Shop?       @relation(fields: [shopId], references: [id])
+  runs   SourceRun[]
+  offers Offer[]
+}
+
+model SourceRun {
+  id         String    @id @default(cuid())
+  sourceId   String
+  status     RunStatus @default(QUEUED)
+  startedAt  DateTime  @default(now())
+  finishedAt DateTime?
+  rowsRead   Int       @default(0)
+  created    Int       @default(0)
+  updated    Int       @default(0)
+  unchanged  Int       @default(0)
+  failed     Int       @default(0)
+  /// Removed from the feed this run → marked out of stock.
+  vanished   Int       @default(0)
+  /// Rows skipped because the shop already has that product (same EAN or URL), in this feed or another source.
+  duplicates Int       @default(0)
+  /// First ~200 row errors: [{ row, field, message }]
+  errors     Json      @default("[]")
+  message    String?
+
+  source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@index([sourceId, startedAt])
+}
+
+/// Per-domain crawling rules (crawler only). robots.txt is cached and re-checked daily.
+model DomainPolicy {
+  domain          String    @id // "www.example-shop.in"
+  crawlAllowed    Boolean   @default(false) // must be switched on by an admin
+  robotsTxt       String?
+  robotsFetchedAt DateTime?
+  crawlDelayMs    Int       @default(10000) // at least 10 s between requests unless robots.txt says more
+  maxPagesPerRun  Int       @default(500)
+  notes           String?
+}
+
+// ───────────────────────────── Offers & matching ─────────────────────────────
+
+/// One shop's listing for a product, as delivered by a source.
+model Offer {
+  id         String  @id @default(cuid())
+  sourceId   String
+  shopId     String
+  externalId String // the shop/feed's own product id
+  productId  String? // null until matched
+
+  // Raw identity from the feed (kept for matching and re-matching)
+  title        String
+  brandRaw     String?
+  ean          String?
+  mpn          String?
+  categoryRaw  String?
+  /// Marketplace seller (e.g. a third-party seller on Amazon.in / Flipkart).
+  sellerName   String?
+  url          String // product page at the shop (without affiliate wrapper)
+  affiliateUrl String? // when the feed already gives a tracked link
+
+  // Price & availability (paise, GST-inclusive)
+  price         Int
+  shipping      Int? // null = unknown
+  total         Int // price + shipping (shipping unknown → shop default or 0), for sorting & history
+  stock         StockStatus @default(UNKNOWN)
+  deliveryDays  Int?
+  condition     OfferCondition @default(NEW)
+  /// Digital products: who sells the key. Empty = the shop's own digitalSellerType.
+  sellerType    DigitalSellerType?
+  /// For digital products: region / platform restrictions, e.g. "India", "Global", "Steam".
+  digitalRegion String?
+
+  // Matching
+  matchStatus     MatchStatus  @default(UNMATCHED)
+  matchMethod     MatchMethod?
+  matchConfidence Float? // 0–1
+  matchedAt       DateTime?
+  /// Products an admin said this offer is NOT ("Not this one"); the matcher never suggests them again.
+  rejectedProductIds String[] @default([])
+
+  // Admin controls
+  hidden        Boolean   @default(false)
+  hiddenReason  String?
+  overridePrice Int? // manual price in paise; wins over the feed until cleared
+  overrideUntil DateTime?
+
+  firstSeenAt    DateTime @default(now())
+  lastSeenAt     DateTime @default(now()) // last time the source delivered it
+  priceChangedAt DateTime @default(now())
+  /// Feed content hash; unchanged rows skip all writes.
+  rowHash        String?
+
+  source       Source             @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  shop         Shop               @relation(fields: [shopId], references: [id])
+  product      Product?           @relation(fields: [productId], references: [id])
+  candidates   MatchCandidate[]
+  priceChanges OfferPriceChange[]
+  clicks       Click[]
+
+  @@unique([sourceId, externalId])
+  @@index([productId, hidden, total])
+  @@index([productId, shopId])
+  @@index([matchStatus])
+  @@index([ean])
+  @@index([shopId])
+}
+
+/// A product's page at a shop, entered by an admin (Admin → Shop pages). The shop's automatic
+/// "Shop pages" crawler reads it; the offer it creates is linked to this product without matching.
+model ProductShopLink {
+  id          String   @id @default(cuid())
+  productId   String
+  shopId      String
+  url         String
+  /// Comparable form of the URL (lib/feeds/normalize urlKey); equals the crawler offer's externalId.
+  urlKey      String
+  createdById String?
+  createdAt   DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  shop    Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
+
+  /// One product per page, and one page per product per shop.
+  @@unique([shopId, urlKey])
+  @@unique([productId, shopId])
+}
+
+/// Suggested products for an offer in the review queue.
+model MatchCandidate {
+  id        String   @id @default(cuid())
+  offerId   String
+  productId String
+  score     Float // 0–1
+  /// Why: { "brand": 1, "title": 0.82, "specs": { "vram_gb": "match" } }
+  reasons   Json     @default("{}")
+  createdAt DateTime @default(now())
+
+  offer   Offer   @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([offerId, productId])
+  @@index([offerId, score])
+}
+
+// ───────────────────────────── Price history ─────────────────────────────
+
+/// Raw history: one row per offer whenever price, shipping or stock changes.
+model OfferPriceChange {
+  id         BigInt      @id @default(autoincrement())
+  offerId    String
+  price      Int
+  shipping   Int?
+  total      Int
+  stock      StockStatus
+  recordedAt DateTime    @default(now())
+
+  offer Offer @relation(fields: [offerId], references: [id], onDelete: Cascade)
+
+  @@index([offerId, recordedAt])
+}
+
+/// Chart data: lowest in-stock total per product per day (paise). Indexed by product + date.
+model ProductPriceDaily {
+  productId    String
+  day          DateTime @db.Date
+  lowestTotal  Int
+  avgTotal     Int
+  offerCount   Int
+  /// Shop that had the lowest price that day
+  lowestShopId String?
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([productId, day])
+  @@index([day])
+}
+
+// ───────────────────────────── Deals & alerts ─────────────────────────────
+
+/// Generated daily. The reference price is the lowest price of the previous
+/// 30 days (not a one-day spike), so "drops" are real.
+model Deal {
+  id             String     @id @default(cuid())
+  productId      String
+  period         DealPeriod
+  day            DateTime   @db.Date
+  currentPrice   Int
+  referencePrice Int
+  dropPercent    Float
+  rank           Int
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([day, period, productId])
+  @@index([day, period, rank])
+}
+
+model PriceAlert {
+  id               String      @id @default(cuid())
+  productId        String
+  userId           String? // optional — guests can create alerts with e-mail only
+  email            String
+  targetPrice      Int // paise
+  status           AlertStatus @default(PENDING_CONFIRMATION)
+  confirmToken     String      @unique
+  /// Used in one-click unsubscribe links.
+  unsubscribeToken String      @unique
+  confirmedAt      DateTime?
+  triggeredAt      DateTime?
+  triggeredPrice   Int?
+  createdAt        DateTime    @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([productId, status])
+  @@index([email])
+}
+
+model SavedProduct {
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+}
+
+// ───────────────────────────── Clicks & reports ─────────────────────────────
+
+/// One "Go to shop" click. No raw IP is stored: visitorHash is
+/// sha256(ip + user agent + daily rotating salt), good for de-duplication only.
+model Click {
+  id          String   @id @default(cuid())
+  offerId     String?
+  productId   String?
+  shopId      String
+  userId      String?
+  visitorHash String
+  /// Offer total at the time of the click (paise), for revenue estimates.
+  total       Int
+  pagePath    String? // where the click happened, e.g. "/gpu/nvidia-rtx-5070"
+  isBot       Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  offer   Offer?   @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  product Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  shop    Shop     @relation(fields: [shopId], references: [id])
+  user    User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([shopId, createdAt])
+  @@index([productId, createdAt])
+}
+
+// ───────────────────────────── PC builder (phase 10) ─────────────────────────────
+
+model Build {
+  id        String   @id @default(cuid())
+  userId    String?
+  /// Public share id, e.g. /builder/b/x7k2m9
+  shareId   String   @unique
+  name      String   @default("My build")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User?       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items BuildItem[]
+}
+
+model BuildItem {
+  id        String    @id @default(cuid())
+  buildId   String
+  slot      BuildSlot
+  productId String
+  quantity  Int       @default(1)
+
+  build   Build   @relation(fields: [buildId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id])
+
+  @@index([buildId])
+}
+
+// ───────────────────────────── Admin ─────────────────────────────
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String // "category.create", "offer.hide", "match.approve", "product.merge", ...
+  entity    String
+  entityId  String
+  data      Json?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entity, entityId])
+  @@index([createdAt])
+}
+
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

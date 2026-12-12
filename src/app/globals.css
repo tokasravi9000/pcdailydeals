@@ -1,26 +1,122 @@
 @import "tailwindcss";
 
+/* Design tokens. Components use these via Tailwind (bg-surface, text-fg-muted, …). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #f6f7fb;
+  --surface: #ffffff;
+  --muted: #eef0f7;
+  --line: #e3e6f0;
+  --fg: #0f1222;
+  --fg-muted: #5b6079;
+  --brand: #4f46e5;
+  --brand-strong: #4338ca;
+  --brand-soft: #eef0ff;
+  --accent: #06b6d4;
+  --best: #059669;
+  --best-soft: #e7f8f1;
+  --deal: #e11d48;
+  --warn: #b45309;
+  --warn-soft: #fff6e6;
+  --danger: #dc2626;
+  --danger-soft: #fdecec;
+  --ink: #0b0d1d;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0a0b16;
+    --surface: #12142a;
+    --muted: #1a1d38;
+    --line: #272b4d;
+    --fg: #eceefa;
+    --fg-muted: #9ea3c4;
+    --brand: #818cf8;
+    --brand-strong: #a5b4fc;
+    --brand-soft: #1e2150;
+    --accent: #22d3ee;
+    --best: #34d399;
+    --best-soft: #0f2f27;
+    --deal: #fb7185;
+    --warn: #fbbf24;
+    --warn-soft: #33270b;
+    --danger: #f87171;
+    --danger-soft: #3a1416;
+    --ink: #05060f;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-best: var(--best);
+  --color-best-soft: var(--best-soft);
+  --color-deal: var(--deal);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ink: var(--ink);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
 }
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+}
+
+/* Visible keyboard focus everywhere. */
+:focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Product descriptions: the admin editor and the product page share these styles. */
+.rich-text > * + * { margin-top: 0.75em; }
+.rich-text h2 { font-size: 1.125rem; font-weight: 700; margin-top: 1.25em; }
+.rich-text h3 { font-size: 1rem; font-weight: 600; margin-top: 1em; }
+.rich-text ul { list-style: disc; padding-left: 1.25rem; }
+.rich-text ol { list-style: decimal; padding-left: 1.25rem; }
+.rich-text li + li { margin-top: 0.25em; }
+.rich-text a { color: var(--brand); text-decoration: underline; text-underline-offset: 2px; }
+.rich-text blockquote { border-left: 3px solid var(--line); padding-left: 0.875rem; color: var(--fg-muted); }
+.rich-text code { font-family: var(--font-mono, ui-monospace, monospace); font-size: 0.875em; }
+.rich-text hr { border-color: var(--line); }
+.rich-text .is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--fg-muted); float: left; height: 0; pointer-events: none; }
+
+/* Admin help page (/admin/help): the rendered docs/user-guide.md. */
+.help-guide h2 { font-size: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--line); margin-top: 3rem; }
+.help-guide > h2:first-child { border-top: 0; padding-top: 0; margin-top: 0; }
+.help-guide h2, .help-guide h3, .help-guide h4 { position: relative; scroll-margin-top: 1.5rem; }
+.help-guide h3 { font-size: 1.125rem; margin-top: 2.25rem; }
+.help-guide h4 { margin-top: 1.25rem; font-weight: 600; color: var(--fg); }
+.help-anchor { position: absolute; left: -1.1em; color: var(--fg-muted); text-decoration: none !important; opacity: 0; transition: opacity .15s; }
+.help-guide :is(h2, h3, h4):hover .help-anchor, .help-anchor:focus-visible { opacity: 1; }
+.help-guide blockquote { margin-top: 1rem; border-left: 3px solid var(--brand); background: var(--brand-soft); border-radius: 0 .75rem .75rem 0; padding: .625rem 1rem; }
+.help-guide blockquote p:first-child { margin-top: 0; }
+.help-guide :not(pre) > code { background: var(--muted); border-radius: .375rem; padding: .1em .35em; }
+.help-guide pre { margin-top: 1rem; overflow-x: auto; background: var(--muted); border-radius: .75rem; padding: .875rem 1rem; font-size: 13px; line-height: 1.6; }
+.help-guide kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: .375rem; padding: 0 .35em; font-size: .85em; font-family: inherit; }
+.help-guide hr { margin: 2rem 0; border-color: var(--line); }
+.help-guide details { margin-top: 1rem; border: 1px solid var(--line); border-radius: .875rem; padding: .625rem 1rem; background: var(--surface); }
+.help-guide summary { cursor: pointer; font-weight: 600; color: var(--fg); }
+.help-guide details[open] summary { margin-bottom: .5rem; }
+.help-shot { display: block; margin-top: 1rem; }
+.help-shot img { width: 100%; height: auto; border: 1px solid var(--line); border-radius: .875rem; box-shadow: 0 1px 3px rgb(0 0 0 / .08); background: var(--surface); }
+.help-shot:hover img { border-color: var(--brand); }
+.help-table { margin-top: 1rem; overflow-x: auto; }
+.help-table table { margin-top: 0; }
+.help-gallery table, .help-gallery tbody, .help-gallery tr { display: block; }
+.help-gallery tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; }
+.help-gallery tr + tr { margin-top: 1rem; }
+.help-gallery td { display: block; border: 0 !important; padding: 0 !important; font-size: .8125rem; color: var(--fg-muted); }
+.help-gallery td:empty { display: none; }
+.help-gallery .help-shot { margin-top: 0; }

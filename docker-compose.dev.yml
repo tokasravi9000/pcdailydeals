@@ -1,0 +1,55 @@
+# Local development services. Start with:  docker compose -f docker-compose.dev.yml up -d
+#
+# Ports on your Mac:
+#   Postgres     localhost:5433   (5433, so it never clashes with a Postgres you already run on 5432)
+#   Redis        localhost:6379
+#   Meilisearch  http://localhost:7700
+#   Mailpit      SMTP localhost:1025 · inbox UI http://localhost:8025  (catches every e-mail the app sends)
+
+name: pcdailydeals-dev
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: pcdd
+      POSTGRES_PASSWORD: pcdd
+      POSTGRES_DB: pcdailydeals
+    ports:
+      - "5433:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pcdd -d pcdailydeals"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:8-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+  meilisearch:
+    image: getmeili/meilisearch:latest # pinned to an exact version in the production compose file (phase 9)
+    environment:
+      MEILI_MASTER_KEY: dev-master-key-change-me-0123456789
+      MEILI_ENV: development
+      MEILI_NO_ANALYTICS: "true"
+    ports:
+      - "7700:7700"
+    volumes:
+      - meilidata:/meili_data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  pgdata:
+  redisdata:
+  meilidata:

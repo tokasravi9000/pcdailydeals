@@ -1,0 +1,7 @@
+http://localhost:4010/p/zotac-rtx-5070.html
+http://localhost:4010/p/samsung-990-pro-2tb.html
+http://localhost:4010/p/kingston-fury-beast-32gb.html
+http://localhost:4010/p/plain-page.html
+http://localhost:4010/private/secret-price.html
+http://localhost:4010/p/removed-product.html
+http://localhost:4010/old-link
