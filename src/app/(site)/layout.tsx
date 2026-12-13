@@ -1,3 +1,4 @@
+import Script from "next/script";
 import { Suspense } from "react";
 import { CompareBar } from "@/components/compare/compare-ui";
 import { Footer } from "@/components/layout/footer";
@@ -19,6 +20,17 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
         <CompareBar />
       </Suspense>
       <CookieConsent />
+      {/* Cuelinks: turns plain links to other websites into affiliate links when clicked. Sets no cookies.
+          "Go to shop" buttons point to /api/go on this site, so it leaves them alone. */}
+      <Script id="cuelinks" strategy="lazyOnload">
+        {`var cId = "342155";
+(function () {
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://cdn0.cuelinks.com/js/cuelinksv2.js";
+  document.body.appendChild(s);
+})();`}
+      </Script>
     </>
   );
 }
