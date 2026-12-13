@@ -16,6 +16,7 @@
     "db:seed": "prisma db seed",
     "db:demo-clicks": "NODE_OPTIONS=--conditions=react-server tsx scripts/demo-clicks.ts",
     "crawler:run": "NODE_OPTIONS=--conditions=react-server tsx scripts/crawl.ts",
+    "crawler:check": "NODE_OPTIONS=--conditions=react-server tsx scripts/crawler-check.ts",
     "crawler:test-shop": "node samples/crawler/server.mjs",
     "deals:compute": "NODE_OPTIONS=--conditions=react-server tsx scripts/deals-compute.ts",
     "search:reindex": "NODE_OPTIONS=--conditions=react-server tsx scripts/search-reindex.ts",

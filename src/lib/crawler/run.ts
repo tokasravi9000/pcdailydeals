@@ -9,7 +9,7 @@ import type { ImportSummary } from "@/lib/feeds/import";
 import { cleanUrl, normalizeGtin, urlKey, type RowError } from "@/lib/feeds/normalize";
 import { matchOffers } from "@/lib/matching/engine";
 import { CRAWL_LIMITS, parseCrawlerConfig } from "./config";
-import { extractOffer } from "./extract";
+import { extractOffer, isBlockPage } from "./extract";
 import { isLinksCrawler, linkShopPageOffers } from "./links";
 import { FetchError, fetchPage, openBrowser, renderPage, type PageResponse } from "./fetch";
 import { loadRobots, type RobotsState } from "./policy";
@@ -51,6 +51,7 @@ export async function runCrawl(sourceId: string, opts: { runId?: string; onlyUrl
     duplicates: 0, skipped: 0, matched: 0, review: 0, message: null,
   };
   const errors: RowError[] = [];
+  const linksCrawler = isLinksCrawler(source);
   const fail = (row: number, field: string, message: string) => {
     s.failed++;
     if (errors.length < MAX_ERRORS) errors.push({ row, field, message });
@@ -201,9 +202,13 @@ export async function runCrawl(sourceId: string, opts: { runId?: string; onlyUrl
             "price",
             x.foreignCurrency
               ? `The page shows a price in ${x.foreignCurrency}, not rupees.`
-              : config.browser
-                ? "No price found. Add a price selector in the crawler settings."
-                : "No price found. Add a price selector, or tick “needs a browser” if the shop shows prices with JavaScript.",
+              : isBlockPage(res.body)
+                ? "The shop showed a robot check (captcha) instead of the product page: it blocks automated visits from this server."
+                : linksCrawler
+                  ? "No price found on the page. Check the link opens the product (not a search or list page) and that the product is in stock."
+                  : config.browser
+                    ? "No price found. Add a price selector in the crawler settings."
+                    : "No price found. Add a price selector, or tick “needs a browser” if the shop shows prices with JavaScript.",
           );
           continue;
         }
@@ -293,3 +298,4 @@ export async function runCrawl(sourceId: string, opts: { runId?: string; onlyUrl
   ]);
   return s;
 }
+

@@ -197,3 +197,8 @@ export function extractOffer(html: string, selectors: Selectors = {}): Extracted
   if (out.price !== null) out.foreignCurrency = null;
   return out;
 }
+
+/** A captcha / bot-check page served in place of the product (Amazon, Cloudflare and similar). */
+export function isBlockPage(html: string) {
+  return /validateCaptcha|api-services-support@amazon|Robot Check|cf-chl-|Just a moment\.\.\.|Attention Required! \| Cloudflare|g-recaptcha|h-captcha|px-captcha/i.test(html.slice(0, 200_000));
+}
