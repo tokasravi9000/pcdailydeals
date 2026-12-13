@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   openGraph: { siteName: "PCdailydeals", locale: "en_IN", type: "website" },
   twitter: { card: "summary_large_image" },
   formatDetection: { telephone: false },
+  // Site ownership check for the Cuelinks affiliate network.
+  other: { "cuelinks-verification": "VERIFY-CL-45CQ45FH" },
 };
 
 export const viewport: Viewport = {
