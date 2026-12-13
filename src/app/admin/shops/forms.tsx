@@ -76,8 +76,8 @@ export function ShopForm({ initialValues }: { initialValues: ShopValues }) {
           name="affiliateTemplate"
           defaultValue={v("affiliateTemplate")}
           errors={e("affiliateTemplate")}
-          placeholder="https://linksredirect.com/?cid=123&url={url}"
-          hint="{url} is replaced by the URL-encoded product link."
+          placeholder="https://linksredirect.com/?cid=123&url={url}  or  {url}?tag=yourtag-21"
+          hint="Networks (Cuelinks, EarnKaro): their link with {url} where the product link goes. Amazon: {url}?tag=yourtag-21. Flipkart: {url}?affid=yourid. Empty = plain product links."
           className="sm:col-span-2"
         />
         <Field label="Commission (%)" name="commissionRate" inputMode="decimal" defaultValue={v("commissionRate")} errors={e("commissionRate")} hint="For revenue estimates." />

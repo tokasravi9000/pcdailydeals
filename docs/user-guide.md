@@ -528,7 +528,14 @@ switched off. The automatic *Shop pages* crawlers can't be edited or deleted the
   keys);
 - city, GSTIN, description;
 - **default shipping** and *free shipping from* (used when a feed has no shipping cost);
-- **affiliate link template**, plus **commission %** and **conversion rate %** (used for the revenue estimate);
+- **affiliate link template**, plus **commission %** and **conversion rate %** (used for the revenue estimate).
+  The template has two styles:
+  - *affiliate networks* (Cuelinks, EarnKaro): the network's link with `{url}` where the product link goes, e.g.
+    `https://linksredirect.com/?cid=123&source=linkkit&url={url}`;
+  - *Amazon and Flipkart*: `{url}?tag=yourtag-21` (Amazon) or `{url}?affid=yourid` (Flipkart). The tag is added to
+    each product link, replacing any tag the link already had.
+
+  Leave it empty to send buyers to the plain product link (no commission);
 - rating and its source;
 - *Active*: inactive shops disappear from the site.
 

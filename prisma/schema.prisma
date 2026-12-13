@@ -451,8 +451,9 @@ model Shop {
 
   // Affiliate settings
   affiliateNetwork  String? // "amazon", "flipkart", "cuelinks", "earnkaro", "vcommission", "admitad", "impact"
-  /// Deep-link template, {url} is replaced by the URL-encoded product URL.
-  /// e.g. "https://linksredirect.com/?cid=123&source=linkkit&url={url}"
+  /// Deep-link template (see src/lib/affiliate/link.ts):
+  /// wrap   "https://linksredirect.com/?cid=123&source=linkkit&url={url}" ({url} = URL-encoded product URL)
+  /// append "{url}?tag=mytag-21" (parameters added to the product URL; Amazon, Flipkart)
   affiliateTemplate String?
   commissionRate    Decimal? @db.Decimal(5, 4) // 0.0350 = 3.5 %, for revenue estimates
   conversionRate    Decimal? @db.Decimal(5, 4) // assumed click→sale rate for estimates

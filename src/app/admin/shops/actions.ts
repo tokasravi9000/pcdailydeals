@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { audit } from "@/lib/admin/audit";
+import { affiliateTemplateProblem } from "@/lib/affiliate/link";
 import { addError, bool, formValues, orNull, str, urlOrPath, zodErrors, type FormState } from "@/lib/admin/form";
 import { requireAdmin } from "@/lib/auth/session";
 import { CATALOG_TAG } from "@/lib/catalog/tags";
@@ -34,7 +35,10 @@ const shopSchema = z.object({
   affiliateNetwork: z.enum(AFFILIATE_NETWORKS.map((n) => n.value) as [string, ...string[]]),
   affiliateTemplate: z.union([
     z.literal(""),
-    z.string().max(1000).regex(/^https?:\/\/\S+$/i, "A full https:// address.").refine((v) => v.includes("{url}"), "Put {url} where the product link goes."),
+    z.string().max(1000).superRefine((v, ctx) => {
+      const problem = affiliateTemplateProblem(v);
+      if (problem) ctx.addIssue({ code: "custom", message: problem });
+    }),
   ]),
   commissionRate: optNumber(100, "A percentage, e.g. 3.5."),
   conversionRate: optNumber(100, "A percentage, e.g. 2."),
