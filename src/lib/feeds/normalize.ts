@@ -178,7 +178,7 @@ export function normalizeRow(
 }
 
 /** Query parameters that only track the visitor; they never change which product a URL shows. */
-const TRACKING_PARAMS = /^(utm_[a-z]+|gclid|fbclid|msclkid|ref|ref_|affid|affExtParam\d*|aff_[a-z]+|tag|srsltid)$/i;
+export const TRACKING_PARAMS = /^(utm_[a-z]+|gclid|fbclid|msclkid|ref|ref_|affid|affExtParam\d*|aff_[a-z]+|tag|srsltid)$/i;
 
 /**
  * Comparable form of a product URL, for spotting duplicates:

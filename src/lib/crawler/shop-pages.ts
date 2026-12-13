@@ -2,7 +2,7 @@ import "server-only";
 import { after } from "next/server";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { cleanUrl, urlKey } from "@/lib/feeds/normalize";
+import { cleanUrl, TRACKING_PARAMS, urlKey } from "@/lib/feeds/normalize";
 import { enqueueImport, feedQueue } from "@/lib/feeds/queue";
 import { notifyCatalogChanged } from "@/lib/feeds/revalidate";
 import { parseCrawlerConfig, type CrawlerConfig } from "./config";
@@ -62,9 +62,35 @@ export function urlsChangedAt(config: unknown): Date | null {
   return typeof v === "string" ? new Date(v) : null;
 }
 
+/**
+ * The plain product page for a link copied from a shop: search, tracking and affiliate bits removed
+ * (affiliate tags are added at click time from the shop's template). Keeps robots.txt happy, e.g.
+ * Flipkart blocks any address containing "search.flipkart.com".
+ *   amazon.in/Some-Name/dp/B0CQ4JV8D5/ref=sr_1_1?crid=…  → amazon.in/dp/B0CQ4JV8D5
+ *   flipkart.com/name/p/itm123?pid=ABC&lid=…&store=…    → flipkart.com/name/p/itm123?pid=ABC
+ */
+export function productPageUrl(input: string): string | null {
+  const url = cleanUrl(input);
+  if (!url) return null;
+  const u = new URL(url);
+  u.hash = "";
+  const host = u.hostname.toLowerCase().replace(/^www\./, "");
+  if (/^amazon\.[a-z.]+$/.test(host)) {
+    const asin = /\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?:[/?]|$)/i.exec(u.pathname)?.[1];
+    if (asin) return `${u.origin}/dp/${asin.toUpperCase()}`;
+  }
+  if (host === "flipkart.com" && /\/p\/itm/i.test(u.pathname)) {
+    const pid = u.searchParams.get("pid");
+    u.search = pid ? `?pid=${encodeURIComponent(pid)}` : "";
+    return u.toString();
+  }
+  for (const k of [...u.searchParams.keys()]) if (TRACKING_PARAMS.test(k)) u.searchParams.delete(k);
+  return u.toString();
+}
+
 /** Validates and saves a link. Takes over the page if another crawler of this shop already reads it. */
 export async function addShopPage(input: { productId: string; shopId: string; url: string }, userId: string) {
-  const url = cleanUrl(input.url);
+  const url = productPageUrl(input.url);
   if (!url) throw new ShopPageError("Enter the full page address, starting with https://");
   const host = new URL(url).host;
   const [product, shop] = await Promise.all([
