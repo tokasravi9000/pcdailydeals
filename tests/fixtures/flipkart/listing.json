@@ -1,0 +1,63 @@
+{
+ "title": "Flipkart Affiliate API Directory",
+ "description": "This directory contains links for Product Feed API and Delta Feed API of all categories with all the versions available",
+ "apiGroups": {
+  "affiliate": {
+   "name": "affiliate",
+   "apiListings": {
+    "computer_storage": {
+     "availableVariants": {
+      "v1.1.0": {
+       "resourceName": "computer_storage",
+       "post": null,
+       "put": null,
+       "get": "https://affiliate-api.flipkart.net/affiliate/1.0/feeds/testaffid/category/6bo-jdy.json?expiresAt=1&sig=test",
+       "deltaGet": "https://affiliate-api.flipkart.net/affiliate/1.0/deltaFeeds/testaffid/category/6bo-jdy.json?expiresAt=1&sig=test",
+       "delete": null
+      }
+     },
+     "apiName": "computer_storage"
+    },
+    "mobiles": {
+     "availableVariants": {
+      "v1.1.0": {
+       "resourceName": "mobiles",
+       "post": null,
+       "put": null,
+       "get": "https://affiliate-api.flipkart.net/affiliate/1.0/feeds/testaffid/category/tyy-4io.json?expiresAt=1&sig=test",
+       "deltaGet": "https://affiliate-api.flipkart.net/affiliate/1.0/deltaFeeds/testaffid/category/tyy-4io.json?expiresAt=1&sig=test",
+       "delete": null
+      }
+     },
+     "apiName": "mobiles"
+    },
+    "tablets": {
+     "availableVariants": {
+      "v1.1.0": {
+       "resourceName": "tablets",
+       "post": null,
+       "put": null,
+       "get": "https://affiliate-api.flipkart.net/affiliate/1.0/feeds/testaffid/category/tyy-hry.json?expiresAt=1&sig=test",
+       "deltaGet": "https://affiliate-api.flipkart.net/affiliate/1.0/deltaFeeds/testaffid/category/tyy-hry.json?expiresAt=1&sig=test",
+       "delete": null
+      }
+     },
+     "apiName": "tablets"
+    },
+    "laptops": {
+     "availableVariants": {
+      "v1.1.0": {
+       "resourceName": "laptops",
+       "post": null,
+       "put": null,
+       "get": "https://affiliate-api.flipkart.net/affiliate/1.0/feeds/testaffid/category/6bo-b5g.json?expiresAt=1&sig=test",
+       "deltaGet": "https://affiliate-api.flipkart.net/affiliate/1.0/deltaFeeds/testaffid/category/6bo-b5g.json?expiresAt=1&sig=test",
+       "delete": null
+      }
+     },
+     "apiName": "laptops"
+    }
+   }
+  }
+ }
+}

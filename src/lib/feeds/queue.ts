@@ -34,7 +34,7 @@ export async function syncSchedules() {
   const q = feedQueue();
   if (!q) return { scheduled: 0, removed: 0 };
   const sources = await db.source.findMany({
-    where: { enabled: true, schedule: { not: null }, type: { in: ["FEED_CSV", "FEED_XML", "FEED_JSON"] } },
+    where: { enabled: true, schedule: { not: null }, type: { in: ["FEED_CSV", "FEED_XML", "FEED_JSON", "SHOP_API"] } },
     select: { id: true, schedule: true },
   });
   const wanted = new Set<string>();

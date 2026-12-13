@@ -1,0 +1,631 @@
+{
+ "products": [
+  {
+   "productBaseInfoV1": {
+    "productId": "ACCHQMMNQV7TGZTW",
+    "title": "steelseries Rival 3 Gen 2 - Black-62515 Wired Right Handed Optical  Gaming Mouse with 8500 DPI, 6 Programmable Buttons, Lightweight 77g Design, 60M Click Mechanical Switches, 3-Zone RGB Underglow(USB 3.0, Black)",
+    "productDescription": "A second-generation wired gaming mouse with a proven Rival 3 shape. It features TrueMove Core sensor, RGB lighting, and durable mechanical switches rated for up to 60 million clicks.",
+    "imageUrls": {
+     "200x200": "https://rukminim1.flixcart.com/image/200/200/xif0q/mouse/y/o/x/-original-imahqrx7jfbtnshr.jpeg?q=90",
+     "400x400": "https://rukminim1.flixcart.com/image/400/400/xif0q/mouse/y/o/x/-original-imahqrx7jfbtnshr.jpeg?q=90",
+     "800x800": "https://rukminim1.flixcart.com/image/800/800/xif0q/mouse/y/o/x/-original-imahqrx7jfbtnshr.jpeg?q=90"
+    },
+    "productFamily": [
+     "ACCHQMMNTWHFBHYA"
+    ],
+    "maximumRetailPrice": {
+     "amount": 6999,
+     "currency": "INR"
+    },
+    "flipkartSellingPrice": {
+     "amount": 6999,
+     "currency": "INR"
+    },
+    "flipkartSpecialPrice": {
+     "amount": 3699,
+     "currency": "INR"
+    },
+    "productUrl": "https://www.flipkart.com/steelseries-rival-3-gen-2-black-62515-wired-right-handed-optical-gaming-mouse-8500-dpi-6-programmable-buttons-lightweight-77g-design-60m-click-mechanical-switches-3-zone-rgb-underglow/p/itm7be6487387e7f?pid=ACCHQMMNQV7TGZTW&affid=testaffid",
+    "productBrand": "steelseries",
+    "inStock": true,
+    "codAvailable": true,
+    "discountPercentage": 47,
+    "offers": [],
+    "categoryPath": "Computers>Computer Peripherals>Keyboards, Mouse & Accessories>Mouse",
+    "attributes": {
+     "size": "",
+     "color": "Black",
+     "storage": "",
+     "sizeUnit": "",
+     "displaySize": ""
+    }
+   },
+   "productShippingInfoV1": {
+    "shippingCharges": {
+     "amount": 0,
+     "currency": "INR"
+    },
+    "estimatedDeliveryTime": "Usually Delivered within 7 days.",
+    "sellerName": "Biplab Ranjan Bhuyan",
+    "sellerAverageRating": null,
+    "sellerNoOfRatings": 0,
+    "sellerNoOfReviews": 0
+   },
+   "categorySpecificInfoV1": {
+    "keySpecs": [
+     "Wired",
+     "For Gaming",
+     "Interface: USB 3.0",
+     "Optical Mouse"
+    ],
+    "detailedSpecs": [
+     "Wired",
+     "For Gaming",
+     "Interface: USB 3.0",
+     "Optical Mouse"
+    ],
+    "specificationList": [
+     {
+      "key": "General",
+      "values": [
+       {
+        "key": "Brand",
+        "value": [
+         "steelseries"
+        ]
+       },
+       {
+        "key": "Model Name",
+        "value": [
+         "Rival 3 Gen 2 - Black-62515"
+        ]
+       },
+       {
+        "key": "System Requirements",
+        "value": [
+         "Windows 11, Windows 10, Windows 8.1, Windows 8, macOS 26 Tahoe, macOS 15 Sequoia, macOS 14 Sonoma, macOS 13 Ventura, macOS 12 Monterey, macOS 11 Big Sur, macOS 10.15 Catalina, macOS 10.14 Mojave"
+        ]
+       },
+       {
+        "key": "Form Factor",
+        "value": [
+         "Right Handed"
+        ]
+       },
+       {
+        "key": "Sales Package",
+        "value": [
+         "1 x Mouse, 1 x User Manual"
+        ]
+       },
+       {
+        "key": "Polling Rate",
+        "value": [
+         "1000 Hz"
+        ]
+       },
+       {
+        "key": "Compatible Devices",
+        "value": [
+         "Desktop, Laptop"
+        ]
+       },
+       {
+        "key": "Color",
+        "value": [
+         "Black"
+        ]
+       },
+       {
+        "key": "Switch Life",
+        "value": [
+         "60 Million Clicks"
+        ]
+       },
+       {
+        "key": "Gaming",
+        "value": [
+         "Yes"
+        ]
+       },
+       {
+        "key": "Wired/Wireless",
+        "value": [
+         "Wired"
+        ]
+       },
+       {
+        "key": "Interface",
+        "value": [
+         "USB 3.0"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "Additional Features",
+      "values": [
+       {
+        "key": "Key Features",
+        "value": [
+         "Rival 3 Gen 2 – Black – 62515: 77g, TrueMove Core sensor, 8,500 CPI, 60M-click switches, RGB, wired"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "Dimensions",
+      "values": [
+       {
+        "key": "Width",
+        "value": [
+         "67 mm (6.7 cm)"
+        ]
+       },
+       {
+        "key": "Depth",
+        "value": [
+         "120.6 mm (12.06 cm)"
+        ]
+       },
+       {
+        "key": "Height",
+        "value": [
+         "38 mm (3.8 cm)"
+        ]
+       },
+       {
+        "key": "Weight",
+        "value": [
+         "77 g"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "Connectivity and Power Features",
+      "values": [
+       {
+        "key": "Bluetooth",
+        "value": [
+         "No"
+        ]
+       }
+      ]
+     }
+    ],
+    "booksInfo": {
+     "language": null,
+     "binding": null,
+     "pages": null,
+     "publisher": null,
+     "year": 0,
+     "authors": []
+    },
+    "lifeStyleInfo": {
+     "sleeve": null,
+     "neck": null,
+     "idealFor": null
+    }
+   }
+  },
+  {
+   "productBaseInfoV1": {
+    "productId": "ACCHQMMNNYFTRZE9",
+    "title": "steelseries Aerox 3 Snow-62603 Wired Ergonomic Optical  Gaming Mouse with 8500 DPI, 6 Programmable Buttons, Ultra-Lightweight 59g Honeycomb Design, AquaBarrier Water Resistance, 3-Zone RGB Lighting(USB 3.0, Snow)",
+    "productDescription": "A lightweight wired gaming mouse featuring a distinctive perforated shell and Snow white finish. At just 59 g, it is designed for fast movements and competitive gaming and TrueMove Core sensor.",
+    "imageUrls": {
+     "200x200": "https://rukminim1.flixcart.com/image/200/200/xif0q/mouse/d/u/y/-original-imahqrx7ckd6cgnh.jpeg?q=90",
+     "400x400": "https://rukminim1.flixcart.com/image/400/400/xif0q/mouse/d/u/y/-original-imahqrx7ckd6cgnh.jpeg?q=90",
+     "800x800": "https://rukminim1.flixcart.com/image/800/800/xif0q/mouse/d/u/y/-original-imahqrx7ckd6cgnh.jpeg?q=90"
+    },
+    "productFamily": [
+     "ACCHQMMNUGAYH6CW"
+    ],
+    "maximumRetailPrice": {
+     "amount": 10999,
+     "currency": "INR"
+    },
+    "flipkartSellingPrice": {
+     "amount": 10999,
+     "currency": "INR"
+    },
+    "flipkartSpecialPrice": {
+     "amount": 6399,
+     "currency": "INR"
+    },
+    "productUrl": "https://www.flipkart.com/steelseries-aerox-3-snow-62603-wired-ergonomic-optical-gaming-mouse-8500-dpi-6-programmable-buttons-ultra-lightweight-59g-honeycomb-design-aquabarrier-water-resistance-3-zone-rgb-lighting/p/itm25059c98a0f33?pid=ACCHQMMNNYFTRZE9&affid=testaffid",
+    "productBrand": "steelseries",
+    "inStock": true,
+    "codAvailable": true,
+    "discountPercentage": 41,
+    "offers": [],
+    "categoryPath": "Computers>Computer Peripherals>Keyboards, Mouse & Accessories>Mouse",
+    "attributes": {
+     "size": "",
+     "color": "Snow",
+     "storage": "",
+     "sizeUnit": "",
+     "displaySize": ""
+    }
+   },
+   "productShippingInfoV1": {
+    "shippingCharges": {
+     "amount": 0,
+     "currency": "INR"
+    },
+    "estimatedDeliveryTime": "Usually Delivered within 7 days.",
+    "sellerName": "Biplab Ranjan Bhuyan",
+    "sellerAverageRating": null,
+    "sellerNoOfRatings": 0,
+    "sellerNoOfReviews": 0
+   },
+   "categorySpecificInfoV1": {
+    "keySpecs": [
+     "Wired",
+     "For Gaming",
+     "Interface: USB 3.0",
+     "Optical Mouse"
+    ],
+    "detailedSpecs": [
+     "Wired",
+     "For Gaming",
+     "Interface: USB 3.0",
+     "Optical Mouse"
+    ],
+    "specificationList": [
+     {
+      "key": "General",
+      "values": [
+       {
+        "key": "Brand",
+        "value": [
+         "steelseries"
+        ]
+       },
+       {
+        "key": "Model Name",
+        "value": [
+         "Aerox 3 Snow-62603"
+        ]
+       },
+       {
+        "key": "System Requirements",
+        "value": [
+         "Windows 11, Windows 10, Windows 8.1, Windows 8, macOS 26 Tahoe, macOS 15 Sequoia, macOS 14 Sonoma, macOS 13 Ventura, macOS 12 Monterey, macOS 11 Big Sur, macOS 10.15 Catalina, macOS 10.14 Mojave"
+        ]
+       },
+       {
+        "key": "Form Factor",
+        "value": [
+         "Ergonomic"
+        ]
+       },
+       {
+        "key": "Sales Package",
+        "value": [
+         "1 x Mouse, 1 x User Manual, 1 x USB Type-C to USB Type-A Cable"
+        ]
+       },
+       {
+        "key": "Polling Rate",
+        "value": [
+         "1000 Hz"
+        ]
+       },
+       {
+        "key": "Compatible Devices",
+        "value": [
+         "Desktop, Laptop"
+        ]
+       },
+       {
+        "key": "Color",
+        "value": [
+         "Snow"
+        ]
+       },
+       {
+        "key": "Switch Life",
+        "value": [
+         "80 Million Clicks"
+        ]
+       },
+       {
+        "key": "Gaming",
+        "value": [
+         "Yes"
+        ]
+       },
+       {
+        "key": "Wired/Wireless",
+        "value": [
+         "Wired"
+        ]
+       },
+       {
+        "key": "Interface",
+        "value": [
+         "USB 3.0"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "Additional Features",
+      "values": [
+       {
+        "key": "Key Features",
+        "value": [
+         "Aerox 3 Snow – 62603: 59g, TrueMove Core sensor, 8,500 CPI, 80M-click switches, RGB, ultralight, wired"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "Dimensions",
+      "values": [
+       {
+        "key": "Width",
+        "value": [
+         "67.03 mm (6.7 cm)"
+        ]
+       },
+       {
+        "key": "Depth",
+        "value": [
+         "120.55 mm (12.05 cm)"
+        ]
+       },
+       {
+        "key": "Height",
+        "value": [
+         "37.98 mm (3.8 cm)"
+        ]
+       },
+       {
+        "key": "Weight",
+        "value": [
+         "59 g"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "Connectivity and Power Features",
+      "values": [
+       {
+        "key": "Bluetooth",
+        "value": [
+         "No"
+        ]
+       }
+      ]
+     }
+    ],
+    "booksInfo": {
+     "language": null,
+     "binding": null,
+     "pages": null,
+     "publisher": null,
+     "year": 0,
+     "authors": []
+    },
+    "lifeStyleInfo": {
+     "sleeve": null,
+     "neck": null,
+     "idealFor": null
+    }
+   }
+  },
+  {
+   "productBaseInfoV1": {
+    "productId": "ACCHQMMNUGAYH6CW",
+    "title": "steelseries Aerox 3 Onyx-62611 Wired Ergonomic Optical  Gaming Mouse with 8500 DPI, 6 Programmable Buttons, Ultra-Lightweight 59g Honeycomb Design, AquaBarrier Water Resistance, 3-Zone RGB Lighting(USB 3.0, Onyx)",
+    "productDescription": "The black Onyx version of the lightweight Aerox 3 wired gaming mouse. Its 59 g perforated design provides quick movement while the TrueMove Core sensor delivers precise tracking for competitive gaming.",
+    "imageUrls": {
+     "200x200": "https://rukminim1.flixcart.com/image/200/200/xif0q/mouse/e/m/j/-original-imahqrx7bysyusyq.jpeg?q=90",
+     "400x400": "https://rukminim1.flixcart.com/image/400/400/xif0q/mouse/e/m/j/-original-imahqrx7bysyusyq.jpeg?q=90",
+     "800x800": "https://rukminim1.flixcart.com/image/800/800/xif0q/mouse/e/m/j/-original-imahqrx7bysyusyq.jpeg?q=90"
+    },
+    "productFamily": [
+     "ACCHQMMNNYFTRZE9"
+    ],
+    "maximumRetailPrice": {
+     "amount": 10999,
+     "currency": "INR"
+    },
+    "flipkartSellingPrice": {
+     "amount": 10999,
+     "currency": "INR"
+    },
+    "flipkartSpecialPrice": {
+     "amount": 6399,
+     "currency": "INR"
+    },
+    "productUrl": "https://www.flipkart.com/steelseries-aerox-3-onyx-62611-wired-ergonomic-optical-gaming-mouse-8500-dpi-6-programmable-buttons-ultra-lightweight-59g-honeycomb-design-aquabarrier-water-resistance-3-zone-rgb-lighting/p/itm8824464fb87d2?pid=ACCHQMMNUGAYH6CW&affid=testaffid",
+    "productBrand": "steelseries",
+    "inStock": true,
+    "codAvailable": true,
+    "discountPercentage": 41,
+    "offers": [],
+    "categoryPath": "Computers>Computer Peripherals>Keyboards, Mouse & Accessories>Mouse",
+    "attributes": {
+     "size": "",
+     "color": "Onyx",
+     "storage": "",
+     "sizeUnit": "",
+     "displaySize": ""
+    }
+   },
+   "productShippingInfoV1": {
+    "shippingCharges": {
+     "amount": 0,
+     "currency": "INR"
+    },
+    "estimatedDeliveryTime": "Usually Delivered within 7 days.",
+    "sellerName": "Biplab Ranjan Bhuyan",
+    "sellerAverageRating": null,
+    "sellerNoOfRatings": 0,
+    "sellerNoOfReviews": 0
+   },
+   "categorySpecificInfoV1": {
+    "keySpecs": [
+     "Wired",
+     "For Gaming",
+     "Interface: USB 3.0",
+     "Optical Mouse"
+    ],
+    "detailedSpecs": [
+     "Wired",
+     "For Gaming",
+     "Interface: USB 3.0",
+     "Optical Mouse"
+    ],
+    "specificationList": [
+     {
+      "key": "General",
+      "values": [
+       {
+        "key": "Brand",
+        "value": [
+         "steelseries"
+        ]
+       },
+       {
+        "key": "Model Name",
+        "value": [
+         "Aerox 3 Onyx-62611"
+        ]
+       },
+       {
+        "key": "System Requirements",
+        "value": [
+         "Windows 11, Windows 10, Windows 8.1, Windows 8, macOS 26 Tahoe, macOS 15 Sequoia, macOS 14 Sonoma, macOS 13 Ventura, macOS 12 Monterey, macOS 11 Big Sur, macOS 10.15 Catalina, macOS 10.14 Mojave"
+        ]
+       },
+       {
+        "key": "Form Factor",
+        "value": [
+         "Ergonomic"
+        ]
+       },
+       {
+        "key": "Sales Package",
+        "value": [
+         "1 x Mouse, 1 x User Manual"
+        ]
+       },
+       {
+        "key": "Polling Rate",
+        "value": [
+         "1000 Hz"
+        ]
+       },
+       {
+        "key": "Compatible Devices",
+        "value": [
+         "Desktop, Laptop"
+        ]
+       },
+       {
+        "key": "Color",
+        "value": [
+         "Onyx"
+        ]
+       },
+       {
+        "key": "Switch Life",
+        "value": [
+         "80 Million Clicks"
+        ]
+       },
+       {
+        "key": "Gaming",
+        "value": [
+         "Yes"
+        ]
+       },
+       {
+        "key": "Wired/Wireless",
+        "value": [
+         "Wired"
+        ]
+       },
+       {
+        "key": "Interface",
+        "value": [
+         "USB 3.0"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "Additional Features",
+      "values": [
+       {
+        "key": "Key Features",
+        "value": [
+         "Aerox 3 Onyx – 62611: 59g, TrueMove Core sensor, 8,500 CPI, 80M-click switches, RGB, ultralight, wired"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "Dimensions",
+      "values": [
+       {
+        "key": "Width",
+        "value": [
+         "67.03 mm (6.7 cm)"
+        ]
+       },
+       {
+        "key": "Depth",
+        "value": [
+         "120.55 mm (12.05 cm)"
+        ]
+       },
+       {
+        "key": "Height",
+        "value": [
+         "37.98 mm (3.8 cm)"
+        ]
+       },
+       {
+        "key": "Weight",
+        "value": [
+         "59 g"
+        ]
+       }
+      ]
+     },
+     {
+      "key": "Connectivity and Power Features",
+      "values": [
+       {
+        "key": "Bluetooth",
+        "value": [
+         "No"
+        ]
+       }
+      ]
+     }
+    ],
+    "booksInfo": {
+     "language": null,
+     "binding": null,
+     "pages": null,
+     "publisher": null,
+     "year": 0,
+     "authors": []
+    },
+    "lifeStyleInfo": {
+     "sleeve": null,
+     "neck": null,
+     "idealFor": null
+    }
+   }
+  }
+ ]
+}

@@ -8,7 +8,7 @@ import "dotenv/config";
 import { Worker } from "bullmq";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
-import { runImport } from "@/lib/feeds/import";
+import { runSource } from "@/lib/sources/run";
 import { FEED_QUEUE, syncSchedules, type FeedJob } from "@/lib/feeds/queue";
 import { notifyCatalogChanged } from "@/lib/feeds/revalidate";
 import { reindexAll } from "@/lib/search/sync";
@@ -24,7 +24,7 @@ const worker = new Worker<FeedJob>(
   FEED_QUEUE,
   async (job) => {
     const started = Date.now();
-    const summary = await runImport(job.data.sourceId, { runId: job.data.runId });
+    const summary = await runSource(job.data.sourceId, { runId: job.data.runId });
     console.log(
       `[import] source=${job.data.sourceId} ${summary.status} rows=${summary.rowsRead} new=${summary.created} updated=${summary.updated} ` +
         `unchanged=${summary.unchanged} failed=${summary.failed} vanished=${summary.vanished} in ${((Date.now() - started) / 1000).toFixed(1)}s`,

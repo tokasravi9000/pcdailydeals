@@ -32,6 +32,11 @@ const schema = z.object({
     .string()
     .optional()
     .transform((v) => v === "true"),
+  /** Flipkart Affiliate API (Admin → Feeds & sources → Flipkart). FK_* names, or the older AFFILIATE_* ones. */
+  FK_AFFILIATE_ID: z.string().optional().transform((v) => v || undefined),
+  FK_AFFILIATE_TOKEN: z.string().optional().transform((v) => v || undefined),
+  AFFILIATE_TRACKING_ID: z.string().optional().transform((v) => v || undefined),
+  AFFILIATE_TOKEN: z.string().optional().transform((v) => v || undefined),
   /** Legal pages, footer and the grievance officer (IT Rules 2021). Empty = a visible placeholder. */
   SITE_OPERATOR: z.string().optional().transform((v) => v || undefined),
   SITE_ADDRESS: z.string().optional().transform((v) => v || undefined),
@@ -49,3 +54,9 @@ if (!parsed.success) {
 export const env = parsed.data;
 
 export const googleEnabled = Boolean(env.AUTH_GOOGLE_ID && env.AUTH_GOOGLE_SECRET);
+
+/** Flipkart Affiliate API credentials, or null when not set. The token is never logged. */
+export const flipkartCredentials =
+  (env.FK_AFFILIATE_ID ?? env.AFFILIATE_TRACKING_ID) && (env.FK_AFFILIATE_TOKEN ?? env.AFFILIATE_TOKEN)
+    ? { id: (env.FK_AFFILIATE_ID ?? env.AFFILIATE_TRACKING_ID)!, token: (env.FK_AFFILIATE_TOKEN ?? env.AFFILIATE_TOKEN)! }
+    : null;

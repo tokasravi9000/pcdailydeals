@@ -16,7 +16,7 @@ import { db } from "@/lib/db";
 import { refreshProducts } from "@/lib/feeds/aggregate";
 import { parseFeedConfig, sourceTypeOf, type FeedConfig } from "@/lib/feeds/config";
 import { FEED_FIELDS, SKIP_CATEGORY } from "@/lib/feeds/fields";
-import { runImport } from "@/lib/feeds/import";
+import { runSource } from "@/lib/sources/run";
 import { ensureFeedsDir, feedFilePath } from "@/lib/feeds/input";
 import { presetById } from "@/lib/feeds/presets";
 import { CRON_RE, enqueueImport, feedQueue, syncSchedules } from "@/lib/feeds/queue";
@@ -203,7 +203,7 @@ export async function runNowAction(sourceId: string) {
   } else {
     after(async () => {
       try {
-        const s = await runImport(sourceId, { runId: run.id });
+        const s = await runSource(sourceId, { runId: run.id });
         if (s.created || s.updated || s.vanished) await notifyCatalogChanged();
       } catch (e) {
         console.error("[feed-import]", e);

@@ -9,6 +9,9 @@ import { db } from "@/lib/db";
 import { parseFeedConfig } from "@/lib/feeds/config";
 import { feedQueue } from "@/lib/feeds/queue";
 import { RunStatusBadge, scheduleLabel } from "./ui";
+import { flipkartCredentials } from "@/lib/env";
+import { FLIPKART_ADAPTER, parseFlipkartConfig } from "@/lib/sources/flipkart/import";
+import { addFlipkartSourceAction } from "./flipkart-actions";
 
 export const metadata: Metadata = { title: "Feeds & sources" };
 export const instant = false;
@@ -31,12 +34,22 @@ export default async function SourcesPage({ searchParams }: PageProps<"/admin/so
         title="Feeds & sources"
         description="Affiliate and shop product feeds (CSV, XML, JSON). Each import updates prices and stock, records price history and marks products that left the feed as out of stock."
         actions={
-          <Link href="/admin/sources/new" className={buttonClass("primary", "md")}>
-            <Plus className="size-4" aria-hidden /> New source
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            {flipkartCredentials && !sources.some((s) => s.adapter === FLIPKART_ADAPTER) && (
+              <form action={addFlipkartSourceAction}>
+                <button type="submit" className={buttonClass("secondary", "md")}>
+                  <Plus className="size-4" aria-hidden /> Add Flipkart (API)
+                </button>
+              </form>
+            )}
+            <Link href="/admin/sources/new" className={buttonClass("primary", "md")}>
+              <Plus className="size-4" aria-hidden /> New source
+            </Link>
+          </div>
         }
       />
       {sp.deleted && <Notice>Source deleted, with its offers.</Notice>}
+      {sp.flipkart === "no-keys" && <Notice tone="error">Add FK_AFFILIATE_ID and FK_AFFILIATE_TOKEN to .env first (see docs/flipkart-import.md).</Notice>}
       {!redis && (
         <p className="mb-6 rounded-xl border border-line bg-muted/60 px-4 py-3 text-sm text-fg-muted">
           <strong className="text-fg">No Redis configured:</strong> “Run now” imports inside the web server and schedules are paused.
@@ -65,13 +78,18 @@ export default async function SourcesPage({ searchParams }: PageProps<"/admin/so
             )}
             {[...feeds, ...seeds].map((s) => {
               const config = parseFeedConfig(s.config);
+              const flipkart = s.adapter === FLIPKART_ADAPTER;
               return (
                 <tr key={s.id} className="hover:bg-muted/50">
                   <td className="px-4 py-2.5">
                     <Link href={`/admin/sources/${s.id}`} className="font-medium hover:text-brand">{s.name}</Link>
                     <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-fg-muted">
-                      {s.adapter === "seed" ? <Badge>Demo data (seed)</Badge> : s.adapter === "manual" ? <Badge>Typed in admin</Badge> : <Badge tone="brand">{config.format.toUpperCase()}</Badge>}
-                      {!builtIn(s.adapter) && <span className="truncate">{config.url ? "URL" : config.fileName ?? "upload"}</span>}
+                      {s.adapter === "seed" ? <Badge>Demo data (seed)</Badge> : s.adapter === "manual" ? <Badge>Typed in admin</Badge> : flipkart ? <Badge tone="brand">API</Badge> : <Badge tone="brand">{config.format.toUpperCase()}</Badge>}
+                      {flipkart ? (
+                        <span className="truncate">{parseFlipkartConfig(s.config).mode === "products" ? "Your products" : "Whole categories"}</span>
+                      ) : (
+                        !builtIn(s.adapter) && <span className="truncate">{config.url ? "URL" : config.fileName ?? "upload"}</span>
+                      )}
                       {!s.enabled && !builtIn(s.adapter) && <Badge tone="warn">Off</Badge>}
                     </div>
                   </td>

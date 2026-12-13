@@ -454,6 +454,23 @@ shop page. Tiles at the top filter by *price drops*, *price rises*, *now out of 
 changed*, *shipping changed* and *new offers*. Offers whose price, stock and shipping stayed the same but whose name,
 EAN or part number changed are only counted ("updated with other details only").
 
+### Flipkart (API)
+
+*(admin)* Flipkart prices come from Flipkart's official affiliate API. In **Feeds & sources**, click *Add Flipkart
+(API)* once (it needs the keys in `.env`), then **Run now** on the Flipkart source:
+
+1. The run searches Flipkart for each product that has no Flipkart price yet. Clear matches are linked
+   automatically; likely ones wait in the **Matching queue**: approve the right one.
+2. Every later run refreshes the price and stock of each linked product, exactly by its Flipkart ID.
+3. When you know the page, *Link a product to its Flipkart page* on the same screen: choose the product, paste
+   the Flipkart link, *Link*.
+4. To find products you don't list yet, add **search terms** in the source's Settings (one per line, e.g.
+   `ryzen 7 processor`). Each brings up to 10 Flipkart products; new ones wait in **Matching queue → No match**,
+   where *Create product* adds them to the site.
+
+Buy buttons use Flipkart's own link with your affiliate ID. A product with a hand-typed Flipkart price is left
+alone. Details and commands: `docs/flipkart-import.md`.
+
 ### Prices without a feed
 
 For shops that send no feed (for example Amazon or Flipkart), type the price yourself on the product:

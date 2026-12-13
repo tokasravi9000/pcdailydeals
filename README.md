@@ -174,6 +174,8 @@ the terminal running `npm run dev`. To see them as real e-mails, `brew install m
 | `npm run feeds:import -- <source id or name>` | Run one import from the terminal (no Redis needed). `-- --list` lists sources |
 | `npm run deals:compute` | Recompute today's deals (24 h and 7 days) and delete unconfirmed alerts older than 7 days. The worker does this hourly |
 | `npm run search:reindex` | Build the Meilisearch index from the database (settings + all published products). Safe at any time |
+| `npm run flipkart:import` | Flipkart Affiliate API run (`-- --limit 20 --dry-run` to try); `npm run flipkart:categories` lists categories. See `docs/flipkart-import.md` |
+| `npm test` | Unit tests (Flipkart client and mapping, on saved responses) |
 | `npm run matching:run` | Match all offers without a product and re-score the review queue (same as *Run matcher*) |
 | `npm run db:demo-clicks` | Add ~3,000 simulated clicks (90 days) for the reports page. `-- --clear` removes them. Development only |
 
@@ -375,7 +377,8 @@ src/lib/products/      product form schema (shared browser/server), load, save, 
 src/lib/storage/       file storage for uploads (local disk now; S3-compatible later)
 src/lib/search/        Meilisearch client and product sync
 src/app/api/internal/  revalidate hook the worker calls after an import
-src/lib/feeds/         importer: readers (CSV/XML/JSON), normalise, import, aggregate, queue, presets
+src/lib/feeds/         importer: readers (CSV/XML/JSON), normalise, import, sink (shared pipeline), aggregate, queue, presets
+src/lib/sources/       other sources: flipkart/ (Affiliate API client, mapping, import), run.ts (runs any source)
 src/lib/seo/           JSON-LD, sitemaps, share images
 src/lib/site.ts        operator / grievance officer details for the legal pages (from .env)
 src/components/legal/  legal page layout, cookie banner

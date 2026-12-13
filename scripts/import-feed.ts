@@ -6,7 +6,7 @@
  */
 import "dotenv/config";
 import { db } from "@/lib/db";
-import { runImport } from "@/lib/feeds/import";
+import { runSource } from "@/lib/sources/run";
 import { notifyCatalogChanged } from "@/lib/feeds/revalidate";
 
 async function main() {
@@ -20,7 +20,7 @@ async function main() {
   const source = await db.source.findFirst({ where: { OR: [{ id: arg }, { name: arg }] }, select: { id: true, name: true } });
   if (!source) throw new Error(`No source with id or name "${arg}". Use --list.`);
   console.log(`Importing "${source.name}"…`);
-  const s = await runImport(source.id);
+  const s = await runSource(source.id);
   console.log(s);
   if (s.created || s.updated || s.vanished) await notifyCatalogChanged();
 }
