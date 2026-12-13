@@ -6,8 +6,7 @@ import { env } from "@/lib/env";
 export const FEED_QUEUE = "feed-import";
 export const SCHEDULE_TZ = "Asia/Kolkata";
 
-/** `onlyUrls`: crawlers only, read just these pages (Shop pages → "Check now" for one product). */
-export type FeedJob = { sourceId: string; runId?: string; onlyUrls?: string[] };
+export type FeedJob = { sourceId: string; runId?: string };
 
 let queue: Queue<FeedJob> | null = null;
 
@@ -21,10 +20,10 @@ export function feedQueue() {
   return queue;
 }
 
-export async function enqueueImport(sourceId: string, runId: string, onlyUrls?: string[]) {
+export async function enqueueImport(sourceId: string, runId: string) {
   const q = feedQueue();
   if (!q) throw new Error("REDIS_URL is not set");
-  await q.add("import", { sourceId, runId, ...(onlyUrls ? { onlyUrls } : {}) }, { jobId: `run-${runId}` });
+  await q.add("import", { sourceId, runId }, { jobId: `run-${runId}` });
 }
 
 /** Five cron fields: minute hour day month weekday, e.g. "0 *\/6 * * *". */
@@ -35,7 +34,7 @@ export async function syncSchedules() {
   const q = feedQueue();
   if (!q) return { scheduled: 0, removed: 0 };
   const sources = await db.source.findMany({
-    where: { enabled: true, schedule: { not: null }, type: { in: ["FEED_CSV", "FEED_XML", "FEED_JSON", "CRAWLER"] } },
+    where: { enabled: true, schedule: { not: null }, type: { in: ["FEED_CSV", "FEED_XML", "FEED_JSON"] } },
     select: { id: true, schedule: true },
   });
   const wanted = new Set<string>();

@@ -62,7 +62,6 @@ export async function Footer() {
             <Link href="/how-we-rank" className="hover:text-white">How we rank</Link>
             <Link href="/grievance" className="hover:text-white">Grievance officer</Link>
             <Link href="/contact" className="hover:text-white">Contact</Link>
-            <Link href="/bot" className="hover:text-white">Our bot</Link>
           </nav>
           <p>© {year} PCdailydeals</p>
         </div>

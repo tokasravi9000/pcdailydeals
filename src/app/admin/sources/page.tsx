@@ -17,7 +17,6 @@ export default async function SourcesPage({ searchParams }: PageProps<"/admin/so
   await requireAdmin();
   const sp = await searchParams;
   const sources = await db.source.findMany({
-    where: { type: { not: "CRAWLER" } }, // crawlers live in Admin → Crawler
     orderBy: [{ adapter: "asc" }, { name: "asc" }],
     include: { shop: { select: { name: true } }, _count: { select: { offers: true } } },
   });

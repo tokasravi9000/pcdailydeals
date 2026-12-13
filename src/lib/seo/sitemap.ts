@@ -14,7 +14,7 @@ export type SitemapUrl = { loc: string; lastmod?: Date; images?: string[] };
 const abs = (p: string) => (/^https?:\/\//.test(p) ? p : env.APP_URL + p);
 
 /** Public pages that are not catalogue pages. Legal pages are listed too (they should be findable). */
-const STATIC_PAGES = ["/", "/deals", "/shops", "/how-we-rank", "/affiliate-disclosure", "/privacy", "/terms", "/contact", "/grievance", "/cookies", "/bot"];
+const STATIC_PAGES = ["/", "/deals", "/shops", "/how-we-rank", "/affiliate-disclosure", "/privacy", "/terms", "/contact", "/grievance", "/cookies"];
 
 /**
  * Products that may appear in search engines: published, not noindex, in a visible category,

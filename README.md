@@ -86,18 +86,11 @@ Auth.js v5 (e-mail + password, Google) · Redis + BullMQ (feed imports) · Meili
 | ✅ | **Deals job**: after every feed import, every hour in the worker, and `npm run deals:compute` |
 | ✅ | **Saved products** (*Save* on a product page; guests are sent to log in and back) and **My account → Saved products / Price alerts**: current price, lowest-ever badge, change an alert's price, *Watch again* after it was sent, remove. Alerts set as a guest show up in the account once the same e-mail address is confirmed. Deleting the account also deletes those alerts |
 
-### Phase 7: crawler (for shops without a feed)
+### Phase 7: crawler (removed)
 
-| Done | What |
-|------|------|
-| ✅ | **Admin → Shop pages**: link each product to its page at every shop, *Check all prices* (or *Check now* per product), one schedule for all. Linked pages go straight onto their product, no matching. Behind it, one automatic crawler per shop |
-| ✅ | **Admin → Crawler**: 1. allowed domains, 2. runs and run log (pages read, new, updated, duplicates, problems, removed) per crawler. Older crawlers (page lists with optional CSS selectors) can still be edited or deleted. Crawlers are kept out of *Feeds & sources* |
-| ✅ | **Allowed domains**: a domain is fetched only after an admin adds it and switches *Allow crawling* on, which needs a tick that the shop's terms were checked. Seconds between requests (at least 10) and pages per run per domain; *Check robots.txt now* |
-| ✅ | **robots.txt** (RFC 9309): read once a day and cached; rules for `PCdailydealsBot`, else `*`; longest match wins, `*` and `$` supported; `Crawl-delay` respected. No robots.txt (4xx) = allowed; server error or unreachable = nothing is fetched. Redirects are checked hop by hop (same domain, robots.txt again) |
-| ✅ | **Polite and safe**: honest user agent `PCdailydealsBot/1.0 (+<APP_URL>/bot)`, one request per domain every 10 s or slower, 3 MB page limit, 20 s timeout, private networks blocked (same SSRF guard as feeds) |
-| ✅ | **Extracts only price, stock and shipping** (plus name, EAN and brand for matching) from JSON-LD, microdata or Open Graph tags, or the admin's selectors. New pages are matched like feed rows; 404/410 marks the offer out of stock; price history, alerts and deals update as with feeds |
-| ✅ | **Browser mode** for shops that show prices with JavaScript: optional, needs `npm i playwright && npx playwright install chromium` on the server |
-| ✅ | **`/bot`** page: what the bot reads, how to block or slow it, contact |
+The crawler (Admin → Crawler, Admin → Shop pages, `/bot`) was removed on 13 Dec 2026. Prices for shops without a
+feed are typed on the product's **Offers** tab; the prices it had collected were kept as hand-typed offers with their
+history (migration `20261213120000_remove_crawler`).
 
 ### Phase 8: SEO and legal pages
 
@@ -181,8 +174,6 @@ the terminal running `npm run dev`. To see them as real e-mails, `brew install m
 | `npm run feeds:import -- <source id or name>` | Run one import from the terminal (no Redis needed). `-- --list` lists sources |
 | `npm run deals:compute` | Recompute today's deals (24 h and 7 days) and delete unconfirmed alerts older than 7 days. The worker does this hourly |
 | `npm run search:reindex` | Build the Meilisearch index from the database (settings + all published products). Safe at any time |
-| `npm run crawler:run -- <source id>` | Run one crawler from the terminal (no Redis needed). Without an id it lists the crawlers |
-| `npm run crawler:test-shop` | Fake shop on <http://localhost:4010> for testing the crawler (see section 10) |
 | `npm run matching:run` | Match all offers without a product and re-score the review queue (same as *Run matcher*) |
 | `npm run db:demo-clicks` | Add ~3,000 simulated clicks (90 days) for the reports page. `-- --clear` removes them. Development only |
 
@@ -351,28 +342,7 @@ E-mails appear in Mailpit, or in the `npm run dev` terminal when `SMTP_HOST` is 
 Note: a manual price you set for testing also lowers that product's chart point for today (the chart keeps the
 lowest price of each day).
 
-## 10. How to test the crawler (phase 7)
-
-The test shop runs on localhost, which is blocked unless you allow private addresses for development.
-
-1. In `.env` set `FEED_ALLOW_PRIVATE_URLS=true` (development only; it also lowers the gap between requests to 1 s)
-   and restart `npm run dev`. In a second terminal: `npm run crawler:test-shop`.
-2. **Admin → Crawler → 1. Allow domain**: `localhost:4010`, tick *Allow crawling* and the terms tick, save.
-   *Check robots.txt now* shows "robots.txt read" and `Crawl-delay 1s`.
-3. **Admin → Shops**: add a test shop with website `http://localhost:4010` (or use one and change its website).
-4. **Admin → Shop pages**: choose a product (e.g. the Zotac RTX 5070), the test shop, and paste
-   `http://localhost:4010/p/zotac-rtx-5070.html`; *Add shop page*. Choosing a shop whose website is another domain is
-   refused, and so is a domain that isn't allowed.
-5. *Check all prices*. After a few seconds the row shows ₹55,499, *In stock*, "Last checked just now", and the Zotac
-   product lists the test shop at that price (no matching queue). Each request in the test shop log carries
-   `PCdailydealsBot/1.0 (+…/bot)`.
-6. Robots.txt and removed pages: add `http://localhost:4010/private/secret-price.html` (blocked by robots.txt, never
-   requested) or `/p/removed-product.html` (HTTP 404) to another product; after a check the row says why.
-   *Crawler → 2. Run & results* shows the same run with problems grouped by reason.
-7. Clean up: remove the shop pages, the test shop and the domain, set `FEED_ALLOW_PRIVATE_URLS=false`.
-   The check lowered today's chart point for the Zotac; `npm run db:seed` resets the demo data.
-
-## 11. How to test SEO and legal pages (phase 8)
+## 10. How to test SEO and legal pages (phase 8)
 
 1. Open <http://localhost:3000/robots.txt> and <http://localhost:3000/sitemap.xml>; follow a product file such
    as `/sitemaps/products-components.xml`.
@@ -391,7 +361,7 @@ The test shop runs on localhost, which is blocked unless you allow private addre
    Contact. Fill in the `SITE_*`, `CONTACT_EMAIL` and `GRIEVANCE_*` values in `.env` (see `.env.example`), restart,
    and the placeholders and the dashboard warning go away. Have a lawyer review the texts before launch.
 
-## 12. Project layout
+## 11. Project layout
 
 ```
 prisma/                schema, migrations, seed (categories.ts, products.ts, shops.ts, index.ts)
@@ -406,8 +376,6 @@ src/lib/storage/       file storage for uploads (local disk now; S3-compatible l
 src/lib/search/        Meilisearch client and product sync
 src/app/api/internal/  revalidate hook the worker calls after an import
 src/lib/feeds/         importer: readers (CSV/XML/JSON), normalise, import, aggregate, queue, presets
-src/lib/crawler/       crawler: robots.txt parser, fetch (SSRF-guarded), extract (JSON-LD/microdata/OG), run
-samples/crawler/       fake shop for crawler tests (npm run crawler:test-shop)
 src/lib/seo/           JSON-LD, sitemaps, share images
 src/lib/site.ts        operator / grievance officer details for the legal pages (from .env)
 src/components/legal/  legal page layout, cookie banner

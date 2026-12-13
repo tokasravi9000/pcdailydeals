@@ -4,7 +4,7 @@ import clsx from "clsx";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BarChart3, BookOpen, Boxes, Bot, FolderTree, GitMerge, LayoutDashboard, Rss, Store, Tag, Tags, Users, Link2,
+  BarChart3, BookOpen, Boxes, FolderTree, GitMerge, LayoutDashboard, Rss, Store, Tag, Tags, Users,
 } from "lucide-react";
 
 /** `adminOnly` items are hidden from editors (the pages check again on the server). */
@@ -16,8 +16,6 @@ const NAV = [
   { href: "/admin/categories", label: "Categories", Icon: FolderTree, adminOnly: false },
   { href: "/admin/brands", label: "Brands", Icon: Tags, adminOnly: false },
   { href: "/admin/sources", label: "Feeds & sources", Icon: Rss, adminOnly: true },
-  { href: "/admin/shop-pages", label: "Shop pages", Icon: Link2, adminOnly: true },
-  { href: "/admin/crawler", label: "Crawler", Icon: Bot, adminOnly: true },
   { href: "/admin/shops", label: "Shops", Icon: Store, adminOnly: true },
   { href: "/admin/users", label: "Users & roles", Icon: Users, adminOnly: true },
   { href: "/admin/reports", label: "Clicks & revenue", Icon: BarChart3, adminOnly: true },

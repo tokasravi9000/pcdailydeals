@@ -90,7 +90,7 @@ enum SourceType {
   FEED_JSON
   AMAZON_API
   SHOP_API
-  CRAWLER
+  CRAWLER // no longer used (the crawler was removed); kept so old rows stay readable
   MANUAL // offers entered by hand on the product page in the admin
 }
 
@@ -344,7 +344,6 @@ model Product {
   mergedFrom  Product[]           @relation("ProductMerge")
   identifiers ProductIdentifier[]
   offers      Offer[]
-  shopLinks   ProductShopLink[]
   candidates  MatchCandidate[]
   dailyPrices ProductPriceDaily[]
   alerts      PriceAlert[]
@@ -464,20 +463,19 @@ model Shop {
 
   sources Source[]
   offers  Offer[]
-  pageLinks ProductShopLink[]
   clicks  Click[]
 }
 
-/// A data source: an affiliate feed, an API, or a crawler config.
+/// A data source: an affiliate feed, an API, or the built-in "typed in admin" source.
 model Source {
   id              String     @id @default(cuid())
   name            String
   type            SourceType
-  /// Adapter implementation key, e.g. "generic-csv", "cuelinks", "amazon-in", "crawler-cheerio".
+  /// Adapter implementation key, e.g. "generic-csv", "cuelinks", "amazon-in", "manual".
   adapter         String
   /// Feeds that contain one merchant set shopId; multi-merchant feeds map a column to the shop.
   shopId          String?
-  /// Adapter settings: url, credentials reference, delimiter, XML item path, crawler start URLs ...
+  /// Adapter settings: url, credentials reference, delimiter, XML item path ...
   /// Secrets are referenced by env var name, never stored here.
   config          Json       @default("{}")
   /// Field mapping from the admin UI: { "title": "product_name", "price": "sale_price", ... }
@@ -519,17 +517,6 @@ model SourceRun {
   source Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
 
   @@index([sourceId, startedAt])
-}
-
-/// Per-domain crawling rules (crawler only). robots.txt is cached and re-checked daily.
-model DomainPolicy {
-  domain          String    @id // "www.example-shop.in"
-  crawlAllowed    Boolean   @default(false) // must be switched on by an admin
-  robotsTxt       String?
-  robotsFetchedAt DateTime?
-  crawlDelayMs    Int       @default(10000) // at least 10 s between requests unless robots.txt says more
-  maxPagesPerRun  Int       @default(500)
-  notes           String?
 }
 
 // ───────────────────────────── Offers & matching ─────────────────────────────
@@ -598,26 +585,6 @@ model Offer {
   @@index([matchStatus])
   @@index([ean])
   @@index([shopId])
-}
-
-/// A product's page at a shop, entered by an admin (Admin → Shop pages). The shop's automatic
-/// "Shop pages" crawler reads it; the offer it creates is linked to this product without matching.
-model ProductShopLink {
-  id          String   @id @default(cuid())
-  productId   String
-  shopId      String
-  url         String
-  /// Comparable form of the URL (lib/feeds/normalize urlKey); equals the crawler offer's externalId.
-  urlKey      String
-  createdById String?
-  createdAt   DateTime @default(now())
-
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  shop    Shop    @relation(fields: [shopId], references: [id], onDelete: Cascade)
-
-  /// One product per page, and one page per product per shop.
-  @@unique([shopId, urlKey])
-  @@unique([productId, shopId])
 }
 
 /// Suggested products for an offer in the review queue.

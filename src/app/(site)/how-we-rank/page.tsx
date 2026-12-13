@@ -59,7 +59,7 @@ export default function HowWeRankPage() {
 
       <h2>Where prices come from</h2>
       <p>
-        Prices come from shop product feeds, affiliate networks and, for some shops, from their product pages checked by our <Link href="/bot">price checker</Link>.
+        Prices come from shop product feeds and affiliate networks, or are entered by our team from the shop&apos;s product page.
         Each product page shows when prices were last updated. The price at the shop&apos;s checkout is the one that counts.
       </p>
     </LegalPage>

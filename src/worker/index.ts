@@ -9,7 +9,6 @@ import { Worker } from "bullmq";
 import { db } from "@/lib/db";
 import { env } from "@/lib/env";
 import { runImport } from "@/lib/feeds/import";
-import { runCrawl } from "@/lib/crawler/run";
 import { FEED_QUEUE, syncSchedules, type FeedJob } from "@/lib/feeds/queue";
 import { notifyCatalogChanged } from "@/lib/feeds/revalidate";
 import { reindexAll } from "@/lib/search/sync";
@@ -25,12 +24,7 @@ const worker = new Worker<FeedJob>(
   FEED_QUEUE,
   async (job) => {
     const started = Date.now();
-    // Crawlers and feeds share the queue; crawlers pace themselves per domain.
-    const kind = await db.source.findUnique({ where: { id: job.data.sourceId }, select: { type: true } });
-    const summary =
-      kind?.type === "CRAWLER"
-        ? await runCrawl(job.data.sourceId, { runId: job.data.runId, onlyUrls: job.data.onlyUrls })
-        : await runImport(job.data.sourceId, { runId: job.data.runId });
+    const summary = await runImport(job.data.sourceId, { runId: job.data.runId });
     console.log(
       `[import] source=${job.data.sourceId} ${summary.status} rows=${summary.rowsRead} new=${summary.created} updated=${summary.updated} ` +
         `unchanged=${summary.unchanged} failed=${summary.failed} vanished=${summary.vanished} in ${((Date.now() - started) / 1000).toFixed(1)}s`,

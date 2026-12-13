@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { Play, RefreshCw, Trash2 } from "lucide-react";
 import { ConfirmButton } from "@/components/admin/confirm-button";
@@ -40,7 +40,6 @@ export default async function SourcePage({ params, searchParams }: PageProps<"/a
   const [{ id }, sp] = await Promise.all([params, searchParams]);
   const source = await loadSource(id);
   if (!source) notFound();
-  if (source.type === "CRAWLER") redirect(`/admin/crawler/${source.id}`);
   const isSeed = source.adapter === "seed" || source.adapter === "manual";
   const config = parseFeedConfig(source.config);
   const active = source.runs.some((r) => r.status === "QUEUED" || r.status === "RUNNING");
@@ -103,7 +102,7 @@ export default async function SourcePage({ params, searchParams }: PageProps<"/a
         </p>
       ) : (
         <>
-          <RunsTable runs={source.runs} kind="feed" />
+          <RunsTable runs={source.runs} />
 
           <section aria-labelledby="mapping" className="mt-8 rounded-2xl border border-line bg-surface p-6">
             <div className="mb-4 flex flex-wrap items-start justify-between gap-3">

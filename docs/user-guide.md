@@ -16,7 +16,7 @@ The demo shops, prices and click numbers are made up. Shop addresses end in `.ex
 - [Part 2 — My account](#part-2--my-account)
 - [Part 3 — Admin panel](#part-3--admin-panel)
   - [Dashboard](#dashboard) · [Products](#products) · [Matching queue](#matching-queue) · [Offers](#offers) ·
-    [Categories](#categories) · [Brands](#brands) · [Feeds & sources](#feeds--sources) · [Crawler](#crawler) ·
+    [Categories](#categories) · [Brands](#brands) · [Feeds & sources](#feeds--sources) · [Prices without a feed](#prices-without-a-feed) ·
     [Shops (admin)](#shops-admin) · [Users & roles](#users--roles) · [Clicks & revenue](#clicks--revenue)
 - [Part 4 — Behind the scenes](#part-4--behind-the-scenes)
 
@@ -201,7 +201,6 @@ The legal texts are **templates** (each one says so in a yellow note) and must b
 | `/how-we-rank` | The exact sorting rule for offers, category pages, search and deals |
 | `/cookies` | Every cookie and browser-storage key, with a *Cookie settings* button |
 | `/contact` | Addresses for questions, wrong prices, shops and complaints |
-| `/bot` | What our price checker (PCdailydealsBot) reads and how shops can block or slow it |
 
 | | |
 |---|---|
@@ -274,7 +273,7 @@ badge.
 `/admin` is open to users with the **Admin** or **Editor** role.
 
 - **Editors** manage the catalogue: products, matching, offers, categories and brands.
-- **Admins** also manage feeds, the crawler, shops, users and reports. Menu items marked *(admin)* below are hidden
+- **Admins** also manage feeds, shops, users and reports. Menu items marked *(admin)* below are hidden
   from editors.
 
 Every change is written to an audit log.
@@ -342,7 +341,7 @@ New product:
 
 ### Matching queue
 
-Feed and crawler offers the matcher could not link to a product with certainty.
+Feed offers the matcher could not link to a product with certainty.
 
 - Each offer shows ranked **suggestions** with a score and the reasons behind it: brand matches; cores, VRAM or model
   number agree or conflict.
@@ -449,71 +448,23 @@ sources.
 
 ![Field mapping](screenshots/admin-source-mapping.png)
 
-### Shop pages
+**What changed in an import**: click *What changed →* under an import. The page lists every offer the import
+changed, with old → new price (price + shipping), stock, the difference in ₹ and %, and links to the product and the
+shop page. Tiles at the top filter by *price drops*, *price rises*, *now out of stock*, *back in stock*, *stock
+changed*, *shipping changed* and *new offers*. Offers whose price, stock and shipping stayed the same but whose name,
+EAN or part number changed are only counted ("updated with other details only").
 
-*(admin)* The easiest way to keep prices up to date when shops have no feed: link each product to its page at
-every shop, in one place, and check all prices with one button.
+### Prices without a feed
 
-1. **Shop pages** in the sidebar (or **Shop pages** at the top of a product's edit page).
-2. *Add a shop page*: choose the product, the shop, and paste the product's page address at that shop. The product
-   stays chosen, so you can add its other shops one after another.
-3. **Check all prices** reads every linked page; **Check now** on a product reads only that product's pages.
-   Pages of one shop are read about 10 seconds apart; different shops are read at the same time.
-4. *Check automatically* sets one schedule for all shop pages (needs Redis and the worker).
+For shops that send no feed (for example Amazon or Flipkart), type the price yourself on the product:
 
-Each row shows the price, stock and when it was last checked, or the reason the last check failed. Rules:
+1. **Products** → open the product → **Offers** tab.
+2. *Add offer*: pick the shop, type the price (and shipping, if any), paste the product's page at the shop, choose the
+   stock. Leave *Affiliate URL* empty: the click goes through the shop's deep-link template (Shops → the shop).
+3. **Save**. The price shows on the site straight away and goes into the price history.
 
-- The page must be on the shop's own website, and that website must be allowed in *Crawler → 1. Allow domain*.
-- One page per product per shop, and a page belongs to one product.
-- Linked pages go **straight onto their product**: no matching queue.
-- If another crawler of that shop already reads the page, the page (with its price history) moves to Shop pages,
-  and that crawler stops reading it.
-- *Remove* hides the shop's price on the product; its price history and clicks are kept.
-
-Behind the scenes every shop gets one automatic crawler, *Shop pages — Shop name*. Its runs and problems are in
-*Crawler → 2. Run & results*.
-
-### Crawler
-
-*(admin)* Settings and logs behind **Shop pages**. The crawler reads **only price, stock and shipping** from shop
-product pages. It identifies itself honestly as `PCdailydealsBot/1.0 (+…/bot)`, obeys robots.txt, and makes at most
-one request per domain every 10 seconds. Product pages are added on **Shop pages**, not here.
-
-The page has two steps:
-
-**1. Allow domain** (once per shop):
-
-- A website is never visited until an admin adds its domain here and switches *Allow crawling* on. Type it exactly
-  as in the page addresses, e.g. `www.amazon.in`.
-- Switching it on requires confirming that the shop's terms were checked.
-- Per domain you set the seconds between requests (at least 10) and the pages per run.
-- *Check robots.txt now* reads the file again and shows what it allows for our bot.
-
-![Crawler](screenshots/admin-crawler.png)
-
-![Allowed domain, opened](screenshots/admin-crawler-domain.png)
-
-**2. Run & results**: pick a crawler to see its runs. Every shop with shop pages has one automatic crawler,
-*Shop pages — Shop name*. *Run now* reads all its pages (on Shop pages, *Check all prices* does the same for every
-shop at once). A run's *Details* group the problems by reason with the fix, for example:
-
-- *blocked by robots.txt*: the page was never requested;
-- *gone (HTTP 404/410)*: the shop removed the page, so the offer is shown as out of stock;
-- *price not found*: the page has no product data the crawler can read.
-
-![Crawler page](screenshots/admin-crawler-detail-full.png)
-
-**What changed in a run**: in a run's *Details*, click *See what changed* (for feeds: *What changed →* under each
-import). The page lists every offer the run changed, with old → new price (price + shipping), stock, the
-difference in ₹ and %, and links to the product and the shop page. Tiles at the top filter by *price drops*,
-*price rises*, *now out of stock*, *back in stock*, *stock changed*, *shipping changed* and *new offers*. Offers
-whose price, stock and shipping stayed the same but whose name, EAN or part number changed are only counted
-("updated with other details only").
-
-**Older crawlers**: crawlers created before Shop pages still run and can be changed or deleted with *Settings* next
-to the crawler picker. Their pages are matched like feed rows (unsure ones wait in the matching queue). To move a
-page over, add it on Shop pages: the page and its price history move, and a crawler left without pages is
-switched off. The automatic *Shop pages* crawlers can't be edited or deleted there; change their pages on Shop pages.
+To change a price later, open the same tab, type the new price and save; each change is a new point on the price
+chart. Untick *Active* to hide an offer without losing its history, or *Remove* to delete it.
 
 ### Shops (admin)
 
@@ -577,7 +528,7 @@ These parts have no page of their own but affect what visitors see.
 
 | What | Where / how |
 |---|---|
-| **Feed imports and crawls on a schedule** | `npm run worker` (needs `REDIS_URL`); schedules use India time |
+| **Feed imports on a schedule** | `npm run worker` (needs `REDIS_URL`); schedules use India time |
 | **Price history** | One point per product per day: the lowest in-stock total |
 | **Price alerts** | Checked after every price change; e-mails via SMTP (or printed in the dev log) |
 | **Deals** | Recalculated after imports and hourly (`npm run deals:compute`) |

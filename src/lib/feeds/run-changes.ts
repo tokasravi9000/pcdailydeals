@@ -3,9 +3,9 @@ import type { StockStatus } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
 
 /**
- * What one feed import or crawl changed, offer by offer.
+ * What one feed import changed, offer by offer.
  *
- * Nothing extra is stored for this: every import and crawl already writes an OfferPriceChange row
+ * Nothing extra is stored for this: every import already writes an OfferPriceChange row
  * whenever an offer is created, or its price, shipping or stock changes (including "gone" → out of
  * stock). The rows of this source recorded during the run, compared with each offer's last row
  * before the run, give the before → after. Updates that touched only other details (name, EAN,

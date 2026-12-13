@@ -25,8 +25,7 @@ export default function ContactPage() {
 
       <h2>Shops and partners</h2>
       <p>
-        Want your shop compared, or send us a product feed instead of being crawled? Write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
-        Information about our price checker is on the <Link href="/bot">bot page</Link>.
+        Want your shop compared, or want to send us a product feed? Write to <a href={`mailto:${SITE.contactEmail}`}>{SITE.contactEmail}</a>.
       </p>
 
       <h2>Complaints and personal data</h2>

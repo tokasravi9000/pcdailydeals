@@ -44,10 +44,7 @@ export default async function RunChangesPage({ params, searchParams }: PageProps
     include: { source: { select: { id: true, name: true, type: true, shop: { select: { name: true } } } } },
   });
   if (!run) notFound();
-  const crawler = run.source.type === "CRAWLER";
-  const back = crawler
-    ? { href: `/admin/crawler?tab=runs&crawler=${run.source.id}`, label: "Crawler runs" }
-    : { href: `/admin/sources/${run.source.id}#runs`, label: run.source.name };
+  const back = { href: `/admin/sources/${run.source.id}#runs`, label: run.source.name };
   const active = run.status === "QUEUED" || run.status === "RUNNING";
 
   const data = await loadRunChanges(run);
@@ -63,14 +60,14 @@ export default async function RunChangesPage({ params, searchParams }: PageProps
         description={
           <>
             {run.source.shop?.name ?? "Several shops"} · started <RelativeTime iso={run.startedAt.toISOString()} /> · {duration(run.startedAt, run.finishedAt)} ·{" "}
-            {run.rowsRead.toLocaleString("en-IN")} {crawler ? "page" : "row"}{run.rowsRead === 1 ? "" : "s"} read
+            {run.rowsRead.toLocaleString("en-IN")} row{run.rowsRead === 1 ? "" : "s"} read
           </>
         }
         back={back}
         actions={<RunStatusBadge status={run.status} />}
       />
 
-      {active && <p className="mb-6 rounded-xl border border-brand/30 bg-brand-soft/40 px-4 py-3 text-sm">This run is still going. The list grows as {crawler ? "pages" : "rows"} are read and refreshes by itself.</p>}
+      {active && <p className="mb-6 rounded-xl border border-brand/30 bg-brand-soft/40 px-4 py-3 text-sm">This run is still going. The list grows as rows are read and refreshes by itself.</p>}
 
       {/* Summary: one tile per kind of change, each filters the list. */}
       <nav aria-label="Filter changes" className="grid grid-cols-2 gap-3 sm:grid-cols-4 xl:grid-cols-8">
