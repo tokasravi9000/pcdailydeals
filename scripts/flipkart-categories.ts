@@ -7,7 +7,7 @@ import "dotenv/config";
 import { flipkartClient, PC_CATEGORIES } from "@/lib/sources/flipkart/import";
 
 async function main() {
-  const cats = await flipkartClient().listing();
+  const cats = await (await flipkartClient()).listing();
   const pc = new Set<string>(PC_CATEGORIES);
   console.log(`${cats.length} Flipkart categories (★ = fits PCdailydeals):\n`);
   for (const c of cats) console.log(`${pc.has(c.name) ? "★" : " "} ${c.name}${c.feedUrl ? "" : "  (no v1.1.0 feed)"}`);

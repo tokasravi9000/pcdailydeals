@@ -50,17 +50,25 @@ feed answered "Invalid category". The run then fails with a clear message; switc
 
 1. Get your **affiliate ID** (tracking ID, the `affid` in your links) and **API token** from
    affiliate.flipkart.com → API.
-2. Add them to `.env` (never commit this file; it is in `.gitignore`):
+2. **Admin → Feeds & sources → Add Flipkart (API)**. This creates the source and, if missing, the shop
+   *Flipkart*.
+3. On the Flipkart source page, under **API keys**, type the affiliate ID and token and press
+   **Check and save keys**. The keys are tested with one search, stored encrypted in the database
+   (`Setting` key `flipkart.credentials`, AES-256-GCM with a key derived from `AUTH_SECRET`) and used
+   from the next run, no restart needed. To change them later, do the same again; an empty token field
+   keeps the saved token. The token is never shown again.
+4. Press **Run now**.
 
-   ```env
-   FK_AFFILIATE_ID="yourid"
-   FK_AFFILIATE_TOKEN="your-token"
-   ```
+Alternatively, put the keys in `.env` (never commit this file; it is in `.gitignore`) and restart:
 
-   The older names `AFFILIATE_TRACKING_ID` and `AFFILIATE_TOKEN` work too.
-3. Restart the app (`npm run dev`, or the production process) so it reads the new values.
-4. **Admin → Feeds & sources → Add Flipkart (API)**. This creates the source and, if missing, the shop
-   *Flipkart*. Then press **Run now**.
+```env
+FK_AFFILIATE_ID="yourid"
+FK_AFFILIATE_TOKEN="your-token"
+```
+
+The older names `AFFILIATE_TRACKING_ID` and `AFFILIATE_TOKEN` work too. Keys saved in the admin take
+priority over `.env`; *Remove saved keys* falls back to `.env`. If `AUTH_SECRET` changes, saved keys can't
+be decrypted any more: the page says so, and they have to be typed in again.
 
 ## Commands
 
@@ -96,6 +104,7 @@ A run of 50 products takes about 15–20 seconds (one request per product, five 
 
 | | |
 |---|---|
+| `src/lib/sources/flipkart/credentials.ts` | API keys: saved in the admin (encrypted, `src/lib/secrets.ts`), else `.env` |
 | `src/lib/sources/flipkart/client.ts` | API client: listing, feed pages, search, product by ID; throttling, retries, Zod validation |
 | `src/lib/sources/flipkart/map.ts` | Flipkart product → offer |
 | `src/lib/sources/flipkart/import.ts` | modes, Flipkart shop/source, "link a product" |

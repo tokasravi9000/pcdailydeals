@@ -19,6 +19,7 @@ import { AutoRefresh, MappingEditor, SourceForm } from "../forms";
 import { shopOptions } from "../shops";
 import { scheduleLabel } from "../ui";
 import { RunsTable } from "../runs-table";
+import { flipkartKeyStatus } from "@/lib/sources/flipkart/credentials";
 import { FlipkartPanel } from "../flipkart-panel";
 import { FLIPKART_ADAPTER } from "@/lib/sources/flipkart/import";
 
@@ -45,7 +46,7 @@ export default async function SourcePage({ params, searchParams }: PageProps<"/a
   if (source.adapter === FLIPKART_ADAPTER) {
     const g = await db.offer.groupBy({ by: ["matchStatus"], where: { sourceId: id }, _count: true });
     const n = (...st: string[]) => g.filter((x) => st.includes(x.matchStatus)).reduce((a, x) => a + x._count, 0);
-    return <FlipkartPanel source={source} stats={{ matched: n("AUTO_MATCHED", "APPROVED"), review: n("PENDING_REVIEW") }} sp={sp} />;
+    return <FlipkartPanel source={source} stats={{ matched: n("AUTO_MATCHED", "APPROVED"), review: n("PENDING_REVIEW") }} sp={sp} keys={await flipkartKeyStatus()} />;
   }
   const isSeed = source.adapter === "seed" || source.adapter === "manual";
   const config = parseFeedConfig(source.config);

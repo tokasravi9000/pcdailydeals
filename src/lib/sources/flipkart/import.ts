@@ -2,11 +2,11 @@ import "server-only";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/lib/db";
-import { flipkartCredentials } from "@/lib/env";
 import { refreshProducts } from "@/lib/feeds/aggregate";
 import { FeedInputError } from "@/lib/feeds/input";
 import { ingestOffers, withImportRun, type ImportSummary, type OfferRow } from "@/lib/feeds/sink";
 import { FlipkartClient, FlipkartError, type FlipkartProduct } from "./client";
+import { getFlipkartCredentials } from "./credentials";
 import { mapFlipkartProduct } from "./map";
 
 export const FLIPKART_ADAPTER = "flipkart-affiliate";
@@ -44,9 +44,10 @@ export function parseFlipkartConfig(json: unknown): FlipkartConfig {
   return r.success ? r.data : flipkartConfigSchema.parse({});
 }
 
-export function flipkartClient(): FlipkartClient {
-  if (!flipkartCredentials) throw new FeedInputError("Add FK_AFFILIATE_ID and FK_AFFILIATE_TOKEN to .env (see docs/flipkart-import.md).");
-  return new FlipkartClient({ affiliateId: flipkartCredentials.id, token: flipkartCredentials.token });
+export async function flipkartClient(): Promise<FlipkartClient> {
+  const keys = await getFlipkartCredentials();
+  if (!keys) throw new FeedInputError("No Flipkart API keys. Add them in Feeds & sources → Flipkart → API keys (or FK_AFFILIATE_ID and FK_AFFILIATE_TOKEN in .env).");
+  return new FlipkartClient({ affiliateId: keys.id, token: keys.token });
 }
 
 /** The Flipkart shop (slug "flipkart"), created when missing. */
@@ -220,7 +221,7 @@ export async function runFlipkart(sourceId: string, opts: FlipkartRunOptions & {
   const summary = await withImportRun(sourceId, { runId: opts.runId }, async (ctx) => {
     if (!ctx.source.shopId) throw new FeedInputError("The Flipkart source has no shop. Delete it and add it again.");
     const config = parseFlipkartConfig(ctx.source.config);
-    const client = flipkartClient();
+    const client = await flipkartClient();
     const out = { gone: [] as string[], stats, complete: false };
     const rows = flipkartRows(client, { sourceId, shopId: ctx.source.shopId }, config, opts, out);
     // "Full" (offers missing from the feed → out of stock) only when whole category feeds came through.
@@ -266,7 +267,7 @@ export async function linkFlipkartProduct(sourceId: string, productId: string, l
   const handTyped = await db.offer.findFirst({ where: { shopId: source.shopId, productId, sourceId: { not: sourceId }, hidden: false }, select: { source: { select: { name: true } } } });
   if (handTyped) return { ok: false, message: `${product.name} already has a Flipkart price from “${handTyped.source.name}”. Remove that offer first (Products → Offers tab) if Flipkart's API should take over.` };
 
-  const p = await flipkartClient().product(fsn);
+  const p = await (await flipkartClient()).product(fsn);
   if (!p) return { ok: false, message: `Flipkart has no product ${fsn}.` };
   const m = mapFlipkartProduct(p);
   if ("error" in m) return { ok: false, message: m.error };

@@ -13,7 +13,7 @@
 import "dotenv/config";
 import { writeFileSync } from "node:fs";
 import { db } from "@/lib/db";
-import { flipkartCredentials } from "@/lib/env";
+import { getFlipkartCredentials } from "@/lib/sources/flipkart/credentials";
 import { notifyCatalogChanged } from "@/lib/feeds/revalidate";
 import { FlipkartClient } from "@/lib/sources/flipkart/client";
 import { ensureFlipkartSource, flipkartRows, parseFlipkartConfig, runFlipkart, type FlipkartRunOptions, type FlipkartStats } from "@/lib/sources/flipkart/import";
@@ -39,7 +39,8 @@ const rupees = (p: number | null) => (p === null ? "—" : `₹${(p / 100).toLoc
 
 async function main() {
   const o = args();
-  if (!flipkartCredentials) throw new Error("Add FK_AFFILIATE_ID and FK_AFFILIATE_TOKEN to .env first.");
+  const keys = await getFlipkartCredentials();
+  if (!keys) throw new Error("No Flipkart API keys: add them in the admin (Feeds & sources → Flipkart) or in .env.");
   const opts: FlipkartRunOptions = {
     ...(o.categories.length ? { mode: "categories", categories: o.categories } : {}),
     limit: o.limit || undefined,
@@ -60,10 +61,10 @@ async function main() {
 
   // Dry run: same reading and mapping, nothing written.
   const saved: unknown[] = [];
-  const id = flipkartCredentials.id;
+  const id = keys.id;
   const client = new FlipkartClient({
     affiliateId: id,
-    token: flipkartCredentials.token,
+    token: keys.token,
     fetchImpl: o.fixture
       ? async (input, init) => {
           const res = await fetch(input, init);

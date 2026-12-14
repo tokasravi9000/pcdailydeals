@@ -5,11 +5,11 @@ import { Notice, PageHeader } from "@/components/admin/page-header";
 import { buttonClass } from "@/components/ui/button";
 import { checkboxClass, inputClass, selectClass } from "@/components/ui/styles";
 import type { SourceRun } from "@/generated/prisma/client";
-import { flipkartCredentials } from "@/lib/env";
 import { feedQueue } from "@/lib/feeds/queue";
+import type { FlipkartKeyStatus } from "@/lib/sources/flipkart/credentials";
 import { parseFlipkartConfig, PC_CATEGORIES } from "@/lib/sources/flipkart/import";
 import { deleteSourceAction, runNowAction } from "./actions";
-import { linkFlipkartAction, saveFlipkartSettingsAction } from "./flipkart-actions";
+import { linkFlipkartAction, removeFlipkartKeysAction, saveFlipkartKeysAction, saveFlipkartSettingsAction } from "./flipkart-actions";
 import { FlipkartLinkForm } from "./flipkart-link-form";
 import { AutoRefresh } from "./forms";
 import { RunsTable } from "./runs-table";
@@ -19,12 +19,13 @@ type Props = {
   source: { id: string; name: string; config: unknown; schedule: string | null; enabled: boolean; shop: { name: string } | null; runs: SourceRun[]; _count: { offers: number } };
   stats: { matched: number; review: number };
   sp: Record<string, string | string[] | undefined>;
+  keys: FlipkartKeyStatus;
 };
 
 const label = (c: string) => c.replace(/_/g, " ").replace(/^./, (x) => x.toUpperCase());
 
 /** Admin page of the Flipkart Affiliate API source. */
-export function FlipkartPanel({ source, stats, sp }: Props) {
+export function FlipkartPanel({ source, stats, sp, keys }: Props) {
   const config = parseFlipkartConfig(source.config);
   const active = source.runs.some((r) => r.status === "QUEUED" || r.status === "RUNNING");
   const cats = [...new Set([...PC_CATEGORIES, ...config.categories])];
@@ -42,7 +43,7 @@ export function FlipkartPanel({ source, stats, sp }: Props) {
         back={{ href: "/admin/sources", label: "Feeds & sources" }}
         actions={
           <form action={runNowAction.bind(null, source.id)}>
-            <button type="submit" disabled={active || !flipkartCredentials} className={buttonClass("primary", "md")}>
+            <button type="submit" disabled={active || !keys.from} className={buttonClass("primary", "md")}>
               <Play className="size-4" aria-hidden /> {active ? "Run in progress…" : "Run now"}
             </button>
           </form>
@@ -54,8 +55,11 @@ export function FlipkartPanel({ source, stats, sp }: Props) {
       {sp.saved === "flipkart" && <Notice>Settings saved. They apply from the next run.</Notice>}
       {sp.error === "schedule" && <Notice tone="error">The schedule must be 5 cron fields, e.g. 0 */6 * * *.</Notice>}
       {sp.error === "categories" && <Notice tone="error">Choose at least one category for “Whole categories”.</Notice>}
-      {!flipkartCredentials && (
-        <Notice tone="error">FK_AFFILIATE_ID and FK_AFFILIATE_TOKEN are not set in .env, so runs can&apos;t reach Flipkart.</Notice>
+      {!keys.from && !sp.keys && (
+        <Notice tone="error">
+          No Flipkart API keys yet, so runs can&apos;t reach Flipkart. Add them under{" "}
+          <a href="#keys" className="font-medium underline">API keys</a>.
+        </Notice>
       )}
 
       <section className="mb-8 rounded-2xl border border-line bg-surface p-6 text-sm leading-6">
@@ -142,6 +146,66 @@ export function FlipkartPanel({ source, stats, sp }: Props) {
             <button type="submit" className={buttonClass("secondary", "md")}>Save settings</button>
           </div>
         </form>
+      </section>
+
+      <section aria-labelledby="keys" className="mt-8 rounded-2xl border border-line bg-surface p-6">
+        <h2 id="keys" className="text-lg font-semibold">API keys</h2>
+        <p className="mt-1 text-sm text-fg-muted">
+          From Flipkart Affiliate → Tools → API Token. Saved keys are checked with one test search, stored encrypted and used from the next run;
+          they take priority over FK_AFFILIATE_ID / FK_AFFILIATE_TOKEN in .env.
+        </p>
+        {sp.keys === "saved" && <Notice>Keys saved and checked: Flipkart accepted them.</Notice>}
+        {sp.keys === "untested" && <Notice>Keys saved, but Flipkart didn&apos;t answer the test search. Press “Run now” later to check them.</Notice>}
+        {sp.keys === "refused" && <Notice tone="error">Flipkart refused this affiliate ID and token. Nothing was saved; check both and try again.</Notice>}
+        {sp.keys === "invalid" && <Notice tone="error">Fill in the affiliate ID and the token (letters and digits, no spaces).</Notice>}
+        {sp.keys === "removed" && <Notice>Saved keys removed.{keys.from === "env" ? " The keys from .env are used now." : ""}</Notice>}
+        {keys.unreadable && (
+          <Notice tone="error">The saved keys can&apos;t be read any more (AUTH_SECRET changed). Type them in again.</Notice>
+        )}
+        <p className="mb-4 mt-3 text-sm">
+          In use:{" "}
+          {keys.from === "admin" ? (
+            <>
+              keys saved here, affiliate ID <strong>{keys.id}</strong>
+              {keys.updatedAt && <span className="text-fg-muted"> (changed {keys.updatedAt.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })})</span>}
+            </>
+          ) : keys.from === "env" ? (
+            <>keys from the server&apos;s .env file, affiliate ID <strong>{keys.id}</strong></>
+          ) : (
+            <strong className="text-danger">none</strong>
+          )}
+        </p>
+        <form action={saveFlipkartKeysAction.bind(null, source.id)} className="grid gap-4 sm:grid-cols-2">
+          <label className="grid gap-1 text-sm">
+            <span className="font-medium">Affiliate ID</span>
+            <input name="affiliateId" required autoComplete="off" spellCheck={false} defaultValue={keys.id ?? ""} className={inputClass} />
+          </label>
+          <label className="grid gap-1 text-sm">
+            <span className="font-medium">Token</span>
+            <input
+              name="token"
+              type="password"
+              required={keys.from !== "admin"}
+              autoComplete="new-password"
+              spellCheck={false}
+              placeholder={keys.from === "admin" ? "Saved · leave empty to keep it" : ""}
+              className={inputClass}
+            />
+          </label>
+          <div className="flex flex-wrap gap-2 sm:col-span-2">
+            <button type="submit" className={buttonClass("secondary", "md")}>Check and save keys</button>
+          </div>
+        </form>
+        {keys.from === "admin" && (
+          <form action={removeFlipkartKeysAction.bind(null, source.id)} className="mt-3">
+            <ConfirmButton
+              message="Remove the Flipkart keys saved here? Runs then use FK_AFFILIATE_ID / FK_AFFILIATE_TOKEN from .env, if the server has them."
+              className="text-sm font-medium text-danger hover:underline"
+            >
+              Remove saved keys
+            </ConfirmButton>
+          </form>
+        )}
       </section>
 
       <section aria-labelledby="danger" className="mt-8 rounded-2xl border border-danger/30 p-6">

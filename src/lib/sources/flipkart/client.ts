@@ -112,7 +112,7 @@ export class FlipkartClient {
         lastError = new FlipkartError(`Flipkart answered HTTP ${res.status} for ${shortUrl(url)}${res.status >= 500 ? " (a problem on Flipkart's side)" : " (too many requests)"}.`, res.status);
         continue;
       }
-      if (res.status === 401 || res.status === 403) throw new FlipkartError("Flipkart refused the affiliate ID or token (HTTP " + res.status + "). Check FK_AFFILIATE_ID and FK_AFFILIATE_TOKEN.", res.status);
+      if (res.status === 401 || res.status === 403) throw new FlipkartError("Flipkart refused the affiliate ID or token (HTTP " + res.status + "). Check the API keys (Feeds & sources → Flipkart → API keys).", res.status);
       if (res.status === 404 || res.status === 204) throw new FlipkartError(`Not found on Flipkart (${shortUrl(url)}).`, res.status);
       if (!res.ok) throw new FlipkartError(`Flipkart answered HTTP ${res.status} for ${shortUrl(url)}.`, res.status);
       const text = await res.text();

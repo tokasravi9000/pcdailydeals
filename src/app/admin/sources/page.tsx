@@ -9,7 +9,6 @@ import { db } from "@/lib/db";
 import { parseFeedConfig } from "@/lib/feeds/config";
 import { feedQueue } from "@/lib/feeds/queue";
 import { RunStatusBadge, scheduleLabel } from "./ui";
-import { flipkartCredentials } from "@/lib/env";
 import { FLIPKART_ADAPTER, parseFlipkartConfig } from "@/lib/sources/flipkart/import";
 import { addFlipkartSourceAction } from "./flipkart-actions";
 
@@ -35,7 +34,7 @@ export default async function SourcesPage({ searchParams }: PageProps<"/admin/so
         description="Affiliate and shop product feeds (CSV, XML, JSON). Each import updates prices and stock, records price history and marks products that left the feed as out of stock."
         actions={
           <div className="flex flex-wrap gap-2">
-            {flipkartCredentials && !sources.some((s) => s.adapter === FLIPKART_ADAPTER) && (
+            {!sources.some((s) => s.adapter === FLIPKART_ADAPTER) && (
               <form action={addFlipkartSourceAction}>
                 <button type="submit" className={buttonClass("secondary", "md")}>
                   <Plus className="size-4" aria-hidden /> Add Flipkart (API)
@@ -49,7 +48,6 @@ export default async function SourcesPage({ searchParams }: PageProps<"/admin/so
         }
       />
       {sp.deleted && <Notice>Source deleted, with its offers.</Notice>}
-      {sp.flipkart === "no-keys" && <Notice tone="error">Add FK_AFFILIATE_ID and FK_AFFILIATE_TOKEN to .env first (see docs/flipkart-import.md).</Notice>}
       {!redis && (
         <p className="mb-6 rounded-xl border border-line bg-muted/60 px-4 py-3 text-sm text-fg-muted">
           <strong className="text-fg">No Redis configured:</strong> “Run now” imports inside the web server and schedules are paused.

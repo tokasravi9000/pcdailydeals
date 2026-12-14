@@ -457,7 +457,9 @@ EAN or part number changed are only counted ("updated with other details only").
 ### Flipkart (API)
 
 *(admin)* Flipkart prices come from Flipkart's official affiliate API. In **Feeds & sources**, click *Add Flipkart
-(API)* once (it needs the keys in `.env`), then **Run now** on the Flipkart source:
+(API)* once. On the Flipkart source page, fill in your affiliate ID and token under **API keys** and press
+*Check and save keys* (they are tested with Flipkart, stored encrypted, and can be changed there any time). Then
+press **Run now**:
 
 1. The run searches Flipkart for each product that has no Flipkart price yet. Clear matches are linked
    automatically; likely ones wait in the **Matching queue**: approve the right one.
